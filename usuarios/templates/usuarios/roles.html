@@ -1,0 +1,118 @@
+
+{% extends 'usuarios/base.html' %}
+
+{% block title %}Roles y permisos | Homero Pet Shop{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <h1>Roles y permisos</h1>
+        <p class="subtitle">Perfiles de acceso disponibles en Homero Pet Shop.</p>
+    </div>
+
+    <a href="{% url 'rol_crear' %}" class="btn">Nuevo rol</a>
+</div>
+
+<div class="module-stats">
+    <div class="module-stat">
+        <span><i class="fa-solid fa-shield-halved"></i> Roles</span>
+        <strong>{{ resumen.total }}</strong>
+        <small>definidos en el sistema</small>
+    </div>
+
+    <div class="module-stat is-success">
+        <span><i class="fa-solid fa-users"></i> Usuarios asignados</span>
+        <strong>{{ resumen.usuarios }}</strong>
+        <small>cuentas con rol activo</small>
+    </div>
+
+    <div class="module-stat">
+        <span><i class="fa-solid fa-scale-balanced"></i> Promedio</span>
+        <strong>{% if resumen.total %}{{ resumen.usuarios|floatformat:1 }}{% else %}0{% endif %}</strong>
+        <small>usuarios por rol</small>
+    </div>
+</div>
+
+<form method="get" class="filter-bar">
+    <div class="filter-bar-head">
+        <h2><i class="fa-solid fa-magnifying-glass"></i> Búsqueda de roles</h2>
+        <span class="muted-text">Filtra por nombre del rol.</span>
+    </div>
+
+    <div class="filter-grid">
+        <div class="filter-field">
+            <label for="f-q">Nombre del rol</label>
+            <input type="search" id="f-q" name="q" value="{{ q }}" placeholder="Ej. admin, vendedor, almacen">
+        </div>
+
+        <div class="filter-actions">
+            <button type="submit" class="btn">
+                <i class="fa-solid fa-magnifying-glass"></i> Buscar
+            </button>
+            <a href="{% url 'roles' %}" class="btn btn-secondary">Limpiar</a>
+        </div>
+    </div>
+
+    <div class="filter-summary">
+        <i class="fa-solid fa-circle-info"></i>
+        <span><strong>{{ roles|length }}</strong> de <strong>{{ resumen.total }}</strong> roles.</span>
+        {% if q %}
+        <span class="filter-chip">Texto: {{ q }}</span>
+        {% endif %}
+    </div>
+</form>
+
+<div class="table-container">
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>N.º</th>
+                    <th>Rol</th>
+                    <th>Clave</th>
+                    <th>Usuarios</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for rol in roles %}
+                <tr>
+                    <td class="cell-muted">{{ rol.id }}</td>
+                    <td><strong>{{ rol.nombre_capitalizado }}</strong></td>
+                    <td><span class="badge badge-neutral badge-plain">{{ rol.name }}</span></td>
+                    <td>
+                        <span class="badge {% if rol.usuarios.count %}badge-primary{% else %}badge-neutral{% endif %}">
+                            {{ rol.usuarios.count }} usuario{{ rol.usuarios.count|pluralize }}
+                        </span>
+                    </td>
+                    <td>
+                        <div class="actions">
+                            {% if request.user.es_administrador %}
+                            <a href="{% url 'rol_editar' rol.id %}" class="btn">Editar</a>
+
+                            <form method="POST" action="{% url 'rol_eliminar' rol.id %}" data-confirm="¿Eliminar este rol? Esta acción no se puede deshacer." data-confirm-titulo="Eliminar rol">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-danger">Eliminar</button>
+                            </form>
+                            {% else %}
+                            <span class="cell-muted">Solo crear</span>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="empty">
+                        <i class="fa-solid fa-shield-halved"></i>
+                        No hay roles que coincidan con la búsqueda.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

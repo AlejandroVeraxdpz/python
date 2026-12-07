@@ -1,0 +1,43 @@
+
+{% extends 'usuarios/base.html' %}
+
+{% block title %}{{ titulo }} | Homero Pet Shop{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <h1>{{ titulo }}</h1>
+        <p class="subtitle">Completa la información del producto.</p>
+    </div>
+</div>
+
+<div class="form-container">
+    <form method="POST">
+        {% csrf_token %}
+
+        {% for field in form %}
+        <div class="form-group">
+            <label>{{ field.label }}</label>
+            {{ field }}
+
+            {% if field.name == 'descripcion' %}
+            <button type="button" class="btn btn-secondary btn-sm ia-generate-desc"
+                    id="ia-generar-descripcion"
+                    data-url="{% url 'ia_descripcion' %}">
+                <i class="fa-solid fa-wand-magic-sparkles"></i> Generar descripción con IA
+            </button>
+            {% endif %}
+
+            {% for error in field.errors %}
+                <small class="form-error">{{ error }}</small>
+            {% endfor %}
+        </div>
+        {% endfor %}
+
+        <button type="submit" class="btn">Guardar producto</button>
+        <a href="{% url 'productos' %}" class="btn btn-secondary">Cancelar</a>
+    </form>
+</div>
+
+{% endblock %}

@@ -1,0 +1,214 @@
+﻿{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#1A1D29">
+    <title>{% block title %}Homero Pet Shop{% endblock %}</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'usuarios/css/app.css' %}?v=9">
+    <link rel="stylesheet" href="{% static 'usuarios/css/ia.css' %}?v=11">
+</head>
+<body class="app-shell">
+
+{% if request.user.is_authenticated %}
+
+<div class="sidebar-scrim" id="sidebar-scrim"></div>
+
+<aside class="sidebar" id="sidebar" aria-label="Navegación principal">
+
+    <div class="sidebar-brand">
+        <a href="{% url 'dashboard' %}" class="brand">
+            <span class="brand-mark" aria-hidden="true">
+                <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12.2 17.6c2.5 0 4-2 4-4.6 0-2.4-1.7-4.6-4.1-4.6-2.5 0-4.1 2.2-4.1 4.6 0 2.6 1.6 4.6 4.2 4.6Z" fill="currentColor"/>
+                    <path d="M27.8 17.6c2.6 0 4.2-2 4.2-4.6 0-2.4-1.6-4.6-4.1-4.6-2.4 0-4.1 2.2-4.1 4.6 0 2.6 1.5 4.6 4 4.6Z" fill="currentColor"/>
+                    <path d="M17.3 12.7c1.5 0 2.5-1.3 2.5-3 0-1.6-1.1-2.9-2.6-2.9-1.5 0-2.6 1.3-2.6 2.9 0 1.7 1.1 3 2.7 3Z" fill="currentColor" opacity=".72"/>
+                    <path d="M22.7 12.7c1.6 0 2.7-1.3 2.7-3 0-1.6-1.1-2.9-2.6-2.9-1.5 0-2.6 1.3-2.6 2.9 0 1.7 1 3 2.5 3Z" fill="currentColor" opacity=".72"/>
+                    <path d="M20 18.4c-2.7 0-5.1 2.1-6.4 4.6-.7 1.3-.1 2.8 1.3 3.2 2.3.6 4-1.3 5.1-1.3s2.8 1.9 5.1 1.3c1.4-.4 2-1.9 1.3-3.2-1.3-2.5-3.7-4.6-6.4-4.6Z" fill="currentColor"/>
+                </svg>
+            </span>
+            <span class="brand-copy">
+                <strong>HOMERO</strong>
+                <small>PET SHOP · OS</small>
+            </span>
+        </a>
+        <button type="button" class="sidebar-close" id="sidebar-close" aria-label="Cerrar menú">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+    </div>
+
+    <a href="{% url 'venta_crear' %}" class="compose-btn" title="Registrar nueva venta">
+        <i class="fa-solid fa-plus"></i>
+        <span>Nueva venta</span>
+    </a>
+
+    {% with url_name=request.resolver_match.url_name %}
+    <nav class="side-nav">
+
+        <p class="nav-section-label">Espacio de trabajo</p>
+
+        <a href="{% url 'dashboard' %}" class="side-link {% if url_name == 'dashboard' %}active{% endif %}" title="Panel">
+            <span class="side-icon"><i class="fa-solid fa-chart-pie"></i></span>
+            <span class="side-label">Panel</span>
+        </a>
+
+        <a href="{% url 'productos' %}" class="side-link {% if 'producto' in url_name %}active{% endif %}" title="Productos">
+            <span class="side-icon"><i class="fa-solid fa-boxes-stacked"></i></span>
+            <span class="side-label">Productos</span>
+            <span class="side-counter" id="count-productos"></span>
+        </a>
+
+        <a href="{% url 'categorias' %}" class="side-link {% if 'categoria' in url_name %}active{% endif %}" title="Categorías">
+            <span class="side-icon"><i class="fa-solid fa-layer-group"></i></span>
+            <span class="side-label">Categorías</span>
+        </a>
+
+        <p class="nav-section-label">Operación</p>
+
+        <a href="{% url 'ventas' %}" class="side-link {% if 'venta' in url_name or url_name == 'detalle_crear' or url_name == 'detalle_editar' or url_name == 'detalle_eliminar' %}active{% endif %}" title="Ventas">
+            <span class="side-icon"><i class="fa-solid fa-receipt"></i></span>
+            <span class="side-label">Ventas</span>
+        </a>
+
+        <a href="{% url 'compras' %}" class="side-link {% if 'compra' in url_name %}active{% endif %}" title="Compras">
+            <span class="side-icon"><i class="fa-solid fa-truck"></i></span>
+            <span class="side-label">Compras</span>
+        </a>
+
+        <a href="{% url 'clientes' %}" class="side-link {% if 'cliente' in url_name %}active{% endif %}" title="Clientes">
+            <span class="side-icon"><i class="fa-solid fa-users"></i></span>
+            <span class="side-label">Clientes</span>
+        </a>
+
+        <a href="{% url 'reportes' %}" class="side-link {% if 'reporte' in url_name %}active{% endif %}" title="Reportes">
+            <span class="side-icon"><i class="fa-solid fa-chart-column"></i></span>
+            <span class="side-label">Reportes</span>
+        </a>
+
+        {% if request.user.es_administrador %}
+        <p class="nav-section-label">Administración</p>
+
+        <a href="{% url 'usuarios' %}" class="side-link {% if 'usuario' in url_name %}active{% endif %}" title="Usuarios">
+            <span class="side-icon"><i class="fa-solid fa-user-gear"></i></span>
+            <span class="side-label">Usuarios</span>
+        </a>
+
+        <a href="{% url 'roles' %}" class="side-link {% if 'rol' in url_name %}active{% endif %}" title="Roles y permisos">
+            <span class="side-icon"><i class="fa-solid fa-shield-halved"></i></span>
+            <span class="side-label">Roles y permisos</span>
+        </a>
+        {% endif %}
+
+    </nav>
+    {% endwith %}
+
+    <div class="sidebar-bottom">
+
+        <button type="button" class="ia-side-btn" data-ia-open title="Abrir Homero IA">
+            <span class="ia-side-icon"><i class="fa-solid fa-wand-magic-sparkles"></i></span>
+            <span class="ia-side-copy">
+                <strong>Homero IA</strong>
+                <small><i class="fa-solid fa-circle ia-live-dot"></i> Asistente activo</small>
+            </span>
+        </button>
+
+        <div class="user-card">
+            <span class="user-avatar">{{ request.user.name|default:request.user.email|first|upper }}</span>
+            <span class="user-meta">
+                <strong>{{ request.user.name|default:"Administrador" }}</strong>
+                <small>{{ request.user.email }}</small>
+            </span>
+            <form method="POST" action="{% url 'logout' %}" class="user-logout-form">
+                {% csrf_token %}
+                <button type="submit" class="logout-btn" title="Cerrar sesión" aria-label="Cerrar sesión">
+                    <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                </button>
+            </form>
+        </div>
+
+    </div>
+
+</aside>
+
+<div class="app-main">
+
+    <header class="topbar">
+        <div class="topbar-left">
+            <button type="button" class="menu-btn" id="menu-btn" aria-label="Alternar menú">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+            <div class="breadcrumb">
+                <span>Homero</span>
+                <i class="fa-solid fa-chevron-right"></i>
+                <strong id="topbar-section">Panel</strong>
+            </div>
+        </div>
+
+        <div class="topbar-right">
+            <span class="topbar-date" id="topbar-date"></span>
+            <span class="topbar-divider"></span>
+            <button type="button" class="topbar-ia" data-ia-open title="Preguntar a Homero IA">
+                <i class="fa-solid fa-wand-magic-sparkles"></i>
+                <span>Preguntar a la IA</span>
+            </button>
+            <span class="topbar-avatar">{{ request.user.name|default:request.user.email|first|upper }}</span>
+        </div>
+    </header>
+
+    <main class="page">
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert {% if message.tags == 'success' %}alert-success{% elif message.tags == 'warning' %}alert-warning{% else %}alert-error{% endif %}" role="alert">
+                    <span class="alert-icon">
+                        <i class="fa-solid {% if message.tags == 'success' %}fa-circle-check{% elif message.tags == 'warning' %}fa-triangle-exclamation{% else %}fa-circle-exclamation{% endif %}"></i>
+                    </span>
+                    <span>{{ message }}</span>
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        {% block content %}{% endblock %}
+
+    </main>
+
+</div>
+
+<div class="modal-confirm" id="modal-confirm" hidden>
+    <div class="modal-confirm-fondo" data-modal-close></div>
+    <div class="modal-confirm-caja" role="dialog" aria-modal="true" aria-labelledby="modal-confirm-titulo">
+        <div class="modal-confirm-cabecera">
+            <strong id="modal-confirm-titulo">Confirmar eliminación</strong>
+            <button type="button" class="modal-confirm-cerrar" data-modal-close aria-label="Cerrar">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+        <div class="modal-confirm-cuerpo">
+            <p id="modal-confirm-mensaje">¿Deseas continuar?</p>
+        </div>
+        <div class="modal-confirm-pie">
+            <button type="button" class="btn btn-secondary" data-modal-close>Cancelar</button>
+            <button type="button" class="btn btn-danger" id="modal-confirm-aceptar">Eliminar</button>
+        </div>
+    </div>
+</div>
+
+{% endif %}
+
+{% if request.user.is_authenticated %}
+    {% include 'usuarios/_ia_widget.html' %}
+{% endif %}
+
+<script src="{% static 'usuarios/js/app.js' %}?v=9"></script>
+<script src="{% static 'usuarios/js/ia.js' %}?v=12"></script>
+
+{% block scripts %}{% endblock %}
+
+</body>
+</html>
+

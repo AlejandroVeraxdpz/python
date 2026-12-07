@@ -1,0 +1,128 @@
+
+{% extends 'usuarios/base.html' %}
+
+{% block title %}Categorías | Homero Pet Shop{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <h1>Categorías</h1>
+        <p class="subtitle">Organiza los productos de Homero Pet Shop.</p>
+    </div>
+
+    <a href="{% url 'categoria_crear' %}" class="btn">Nueva categoría</a>
+</div>
+
+<div class="module-stats">
+    <div class="module-stat">
+        <span><i class="fa-solid fa-layer-group"></i> Categorías</span>
+        <strong>{{ resumen.total }}</strong>
+        <small>registradas</small>
+    </div>
+
+    <div class="module-stat is-success">
+        <span><i class="fa-solid fa-boxes-stacked"></i> Productos</span>
+        <strong>{{ resumen.productos }}</strong>
+        <small>distribuidos en el catálogo</small>
+    </div>
+
+    <div class="module-stat">
+        <span><i class="fa-solid fa-chart-simple"></i> Promedio</span>
+        <strong>{% if resumen.total %}{{ resumen.productos|floatformat:1 }}{% else %}0{% endif %}</strong>
+        <small>productos por categoría</small>
+    </div>
+</div>
+
+<form method="get" class="filter-bar">
+    <div class="filter-bar-head">
+        <h2><i class="fa-solid fa-magnifying-glass"></i> Búsqueda por nombre o descripción</h2>
+        <span class="muted-text">Escribe para filtrar en vivo la tabla.</span>
+    </div>
+
+    <div class="filter-grid">
+        <div class="filter-field">
+            <label for="f-q">Texto libre</label>
+            <input type="search" id="f-q" name="q" value="{{ q }}"
+                   placeholder="Ej. Alimento, Higiene y aseo, Juguetes">
+        </div>
+
+        <div class="filter-actions">
+            <button type="submit" class="btn">
+                <i class="fa-solid fa-magnifying-glass"></i> Buscar
+            </button>
+            <a href="{% url 'categorias' %}" class="btn btn-secondary">Limpiar</a>
+        </div>
+    </div>
+
+    <div class="filter-summary">
+        <i class="fa-solid fa-circle-info"></i>
+        <span><strong>{{ categorias|length }}</strong> de <strong>{{ resumen.total }}</strong> categorías.</span>
+        {% if q %}
+        <span class="filter-chip">Texto: {{ q }}</span>
+        {% endif %}
+    </div>
+</form>
+
+<div class="table-container">
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>N.º</th>
+                    <th>Nombre</th>
+                    <th>Descripción</th>
+                    <th>Productos</th>
+                    <th>Participación</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for categoria in categorias %}
+                <tr>
+                    <td class="cell-muted">{{ categoria.id }}</td>
+                    <td><strong>{{ categoria.nombre }}</strong></td>
+                    <td class="cell-muted">{{ categoria.descripcion|default:"Sin descripción" }}</td>
+                    <td>
+                        <span class="badge {% if categoria.num_productos %}badge-primary{% else %}badge-neutral{% endif %}">
+                            {{ categoria.num_productos }}
+                        </span>
+                    </td>
+                    <td style="min-width:140px;">
+                        <div class="rank-head" style="margin-bottom:5px;">
+                            <span class="cell-muted">{{ categoria.pct }}%</span>
+                        </div>
+                        <div class="rank-track">
+                            <div class="rank-fill" style="width: {{ categoria.pct }}%;"></div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="actions">
+                            {% if request.user.es_administrador %}
+                            <a href="{% url 'categoria_editar' categoria.id %}" class="btn">Editar</a>
+
+                            <form method="POST" action="{% url 'categoria_eliminar' categoria.id %}" data-confirm="¿Eliminar esta categoría? Esta acción no se puede deshacer." data-confirm-titulo="Eliminar categoría">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-danger">Eliminar</button>
+                            </form>
+                            {% else %}
+                            <span class="cell-muted">Solo crear</span>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="empty">
+                        <i class="fa-solid fa-layer-group"></i>
+                        No hay categorías que coincidan con la búsqueda.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

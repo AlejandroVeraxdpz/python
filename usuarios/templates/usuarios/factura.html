@@ -1,0 +1,212 @@
+{% load static %}
+{% load formato %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Factura #{{ venta.id }} | Homero Pet Shop</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap">
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            padding: 24px;
+            background: #F7F8FA;
+            color: #141821;
+            font-family: 'DM Sans', Arial, sans-serif;
+        }
+        .invoice {
+            max-width: 720px;
+            margin: 0 auto;
+            background: #FFFFFF;
+            border: 1px solid #E9EBF0;
+            border-radius: 14px;
+            overflow: hidden;
+        }
+        .invoice-head {
+            background: #15181F;
+            color: #FFFFFF;
+            padding: 28px 32px;
+            border-top: 3px solid #FF6B1A;
+        }
+        .invoice-head table { width: 100%; border-collapse: collapse; }
+        .invoice-brand { font-size: 10px; letter-spacing: .2em; font-weight: 700; color: #98A1B0; }
+        .invoice-head h1 {
+            font-family: 'Space Grotesk', Arial, sans-serif;
+            font-size: 23px;
+            margin: 6px 0 3px;
+            font-weight: 700;
+        }
+        .invoice-doc { font-size: 12px; color: #98A1B0; }
+        .invoice-mark { width: 48px; height: 48px; border-radius: 12px; background: rgba(255,255,255,.08); text-align: center; line-height: 48px; }
+        .invoice-right { text-align: right; vertical-align: middle; }
+        .invoice-body { padding: 28px 32px; }
+        .invoice-meta { width: 100%; border-collapse: collapse; margin-bottom: 26px; }
+        .invoice-meta td { width: 50%; vertical-align: top; }
+        .invoice-label {
+            font-size: 10px;
+            letter-spacing: .1em;
+            text-transform: uppercase;
+            color: #98A1B0;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+        .invoice-value { font-size: 13px; line-height: 1.9; }
+        .invoice-section {
+            font-size: 10px;
+            letter-spacing: .1em;
+            text-transform: uppercase;
+            color: #98A1B0;
+            font-weight: 700;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #E9EBF0;
+        }
+        .invoice-item { width: 100%; border-collapse: collapse; border-bottom: 1px solid #F2F3F7; }
+        .invoice-item td { padding: 13px 0; vertical-align: middle; }
+        .invoice-item .name { font-size: 13px; font-weight: 700; margin-bottom: 3px; }
+        .invoice-item .detail { font-size: 12px; color: #626B7C; }
+        .invoice-item .amount { text-align: right; white-space: nowrap; font-family: 'Space Grotesk', Arial, sans-serif; font-size: 14px; font-weight: 700; }
+        .invoice-empty { padding: 18px 0; font-size: 13px; color: #98A1B0; }
+        .invoice-total { margin-top: 22px; text-align: right; }
+        .invoice-total-box {
+            display: inline-block;
+            background: #FFF2E9;
+            border: 1px solid #FFD8BC;
+            border-radius: 10px;
+            padding: 13px 20px;
+        }
+        .invoice-total-box span {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: .08em;
+            color: #C24A08;
+            text-transform: uppercase;
+            margin-right: 14px;
+        }
+        .invoice-total-box strong {
+            font-family: 'Space Grotesk', Arial, sans-serif;
+            font-size: 21px;
+            color: #C24A08;
+        }
+        .invoice-foot {
+            background: #FAFBFC;
+            border-top: 1px solid #E9EBF0;
+            padding: 18px 32px;
+            text-align: center;
+            font-size: 11px;
+            color: #98A1B0;
+        }
+        .invoice-legal {
+            margin-bottom: 22px;
+            padding: 10px 14px;
+            border: 1px solid #E9EBF0;
+            border-radius: 8px;
+            background: #FAFBFC;
+            font-size: 10px;
+            line-height: 1.7;
+            color: #626B7C;
+        }
+        .invoice-iva {
+            margin-top: 8px;
+            text-align: right;
+            font-size: 11px;
+            color: #626B7C;
+        }
+        @media (max-width: 520px) {
+            body { padding: 12px; }
+            .invoice-head, .invoice-body { padding-left: 20px; padding-right: 20px; }
+            .invoice-meta td { display: block; width: 100%; margin-bottom: 16px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="invoice">
+
+        <div class="invoice-head">
+            <table role="presentation">
+                <tr>
+                    <td>
+                        <div class="invoice-brand">HOMERO PET SHOP</div>
+                        <h1>Factura de venta</h1>
+                        <div class="invoice-doc">Documento Nº FV-{{ venta.id|stringformat:"05d" }}</div>
+                        <div class="invoice-doc">Cra 73D #35B-31 Sur · Bogotá D.C. · Tel: 310 2326494</div>
+                    </td>
+                    <td class="invoice-right">
+                        <div class="invoice-mark">
+                            <svg width="28" height="28" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                <path d="M12.2 17.6c2.5 0 4-2 4-4.6 0-2.4-1.7-4.6-4.1-4.6-2.5 0-4.1 2.2-4.1 4.6 0 2.6 1.6 4.6 4.2 4.6Z" fill="#FFFFFF"/>
+                                <path d="M27.8 17.6c2.6 0 4.2-2 4.2-4.6 0-2.4-1.6-4.6-4.1-4.6-2.4 0-4.1 2.2-4.1 4.6 0 2.6 1.5 4.6 4 4.6Z" fill="#FFFFFF"/>
+                                <path d="M17.3 12.7c1.5 0 2.5-1.3 2.5-3 0-1.6-1.1-2.9-2.6-2.9-1.5 0-2.6 1.3-2.6 2.9 0 1.7 1.1 3 2.7 3Z" fill="#FF6B1A"/>
+                                <path d="M22.7 12.7c1.6 0 2.7-1.3 2.7-3 0-1.6-1.1-2.9-2.6-2.9-1.5 0-2.6 1.3-2.6 2.9 0 1.7 1 3 2.5 3Z" fill="#FF6B1A"/>
+                                <path d="M20 18.4c-2.7 0-5.1 2.1-6.4 4.6-.7 1.3-.1 2.8 1.3 3.2 2.3.6 4-1.3 5.1-1.3s2.8 1.9 5.1 1.3c1.4-.4 2-1.9 1.3-3.2-1.3-2.5-3.7-4.6-6.4-4.6Z" fill="#FFFFFF"/>
+                            </svg>
+                        </div>
+                    </td>
+                </tr>
+            </table>
+        </div>
+
+        <div class="invoice-body">
+
+            <div class="invoice-legal">
+                facturacion@homeropetshop.com.co · Cra 73D #35B-31 Sur, Bogotá D.C., Colombia
+            </div>
+
+            <table class="invoice-meta" role="presentation">
+                <tr>
+                    <td>
+                        <div class="invoice-label">Datos de la venta</div>
+                        <div class="invoice-value">
+                            <strong>Fecha:</strong> {{ fecha|date:"d/m/Y H:i" }}<br>
+                            <strong>Venta:</strong> #{{ venta.id }}
+                        </div>
+                    </td>
+                    <td>
+                        <div class="invoice-label">Cliente</div>
+                        <div class="invoice-value">
+                            <strong>{{ cliente.nombre }}</strong><br>
+                            {{ cliente.email|default:"Sin email" }}<br>
+                            {{ cliente.telefono|default:"Sin teléfono" }}
+                        </div>
+                    </td>
+                </tr>
+            </table>
+
+            <div class="invoice-section">Productos</div>
+
+            {% for item in items %}
+            <table class="invoice-item" role="presentation">
+                <tr>
+                    <td>
+                        <div class="name">{{ item.producto.nombre }}</div>
+                        <div class="detail">Cantidad: {{ item.cantidad }} &nbsp;·&nbsp; Precio unitario: {{ item.precio_unitario|cop:2 }}</div>
+                    </td>
+                    <td class="amount">{{ item.subtotal|cop:2 }}</td>
+                </tr>
+            </table>
+            {% empty %}
+            <div class="invoice-empty">No hay productos en esta venta.</div>
+            {% endfor %}
+
+            <div class="invoice-total">
+                <div class="invoice-total-box">
+                    <span>Total</span>
+                    <strong>{{ total|cop:2 }}</strong>
+                </div>
+            </div>
+            <div class="invoice-iva">Precios en pesos colombianos (COP)</div>
+
+        </div>
+
+        <div class="invoice-foot">
+            Conserva este comprobante para garantías y reclamaciones
+        </div>
+
+    </div>
+
+</body>
+</html>

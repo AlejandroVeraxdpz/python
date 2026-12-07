@@ -1,0 +1,100 @@
+
+{% extends 'usuarios/base.html' %}
+
+{% load formato %}
+
+{% block title %}Detalles de venta | Homero Pet Shop{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <h1>Venta #{{ venta.id }}</h1>
+        <p class="subtitle">Cliente: {{ venta.cliente.nombre }}</p>
+    </div>
+
+    <div class="filter-actions">
+        <a href="{% url 'factura_pdf' venta.id %}" class="btn btn-primary">
+            <i class="fa-solid fa-file-pdf"></i> Factura PDF
+        </a>
+
+        <form method="POST" action="{% url 'factura_enviar' venta.id %}"
+              style="display:inline;">
+            {% csrf_token %}
+            <button type="submit" class="btn">
+                <i class="fa-solid fa-paper-plane"></i> Enviar por correo
+            </button>
+        </form>
+
+        <a href="{% url 'detalle_crear' venta.id %}" class="btn btn-secondary">
+            <i class="fa-solid fa-plus"></i> Agregar producto
+        </a>
+    </div>
+</div>
+
+{% if venta.cliente.email %}
+<p class="muted-text" style="margin:-8px 0 16px;">
+    <i class="fa-solid fa-envelope"></i>
+    La factura se envía a <strong>{{ venta.cliente.email }}</strong>
+</p>
+{% else %}
+<p class="muted-text" style="margin:-8px 0 16px; color:var(--danger);">
+    <i class="fa-solid fa-triangle-exclamation"></i>
+    Este cliente no tiene correo registrado: edita el cliente para poder
+    enviarle la factura.
+</p>
+{% endif %}
+
+<div class="table-container">
+    <table>
+        <thead>
+            <tr>
+                <th>Producto</th>
+                <th>Cantidad</th>
+                <th>Precio unitario</th>
+                <th>Subtotal</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for detalle in detalles %}
+            <tr>
+                <td>{{ detalle.producto.nombre }}</td>
+                <td>{{ detalle.cantidad }}</td>
+                <td>{{ detalle.precio_unitario|cop }}</td>
+                <td>{{ detalle.subtotal|cop }}</td>
+                <td>
+                    <div class="actions">
+                        {% if request.user.es_administrador %}
+                        <a href="{% url 'detalle_editar' detalle.id %}" class="btn">Editar</a>
+
+                        <form method="POST" action="{% url 'detalle_eliminar' detalle.id %}" data-confirm="¿Retirar este producto de la venta? Se recalculará el total." data-confirm-titulo="Retirar producto" data-confirm-accion="Retirar">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-danger">Eliminar</button>
+                        </form>
+                        {% else %}
+                        <span class="cell-muted">Solo crear</span>
+                        {% endif %}
+                    </div>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5" class="empty">Esta venta todavía no tiene productos.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div class="total-box">
+        <span>Total de la venta</span>
+        <strong>{{ venta.total|cop }}</strong>
+    </div>
+
+    <div class="spacer-top">
+        <a href="{% url 'ventas' %}" class="btn btn-secondary">Volver a ventas</a>
+    </div>
+</div>
+
+{% endblock %}

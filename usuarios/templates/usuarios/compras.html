@@ -1,0 +1,153 @@
+
+{% extends 'usuarios/base.html' %}
+
+{% load formato %}
+
+{% block title %}Compras | Homero Pet Shop{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <h1>Compras</h1>
+        <p class="subtitle">Registro de compras a proveedores y recepción de mercancía.</p>
+    </div>
+
+    <div class="filter-actions">
+        <a href="{% url 'exportar_compras_excel' %}" class="btn">
+            <i class="fa-solid fa-file-excel"></i> Exportar Excel
+        </a>
+        <a href="{% url 'exportar_compras' %}" class="btn btn-secondary">
+            <i class="fa-solid fa-file-csv"></i> CSV
+        </a>
+        <a href="{% url 'compra_crear' %}" class="btn">Nueva compra</a>
+    </div>
+</div>
+
+<div class="module-stats">
+    <div class="module-stat">
+        <span><i class="fa-solid fa-truck"></i> Compras</span>
+        <strong>{{ resumen.total }}</strong>
+        <small>registradas</small>
+    </div>
+
+    <div class="module-stat">
+        <span><i class="fa-solid fa-sack-dollar"></i> Monto acumulado</span>
+        <strong>{{ resumen.monto|cop }}</strong>
+        <small>suma de todas las compras</small>
+    </div>
+
+    <div class="module-stat is-success">
+        <span><i class="fa-solid fa-calendar-day"></i> Mes en curso</span>
+        <strong>{{ resumen.mes|cop }}</strong>
+        <small>invertido este mes</small>
+    </div>
+
+    <div class="module-stat">
+        <span><i class="fa-solid fa-filter"></i> En la selección</span>
+        <strong>{{ resumen.filtradas }}</strong>
+        <small>{{ resumen.monto_filtrado|cop }} filtrados</small>
+    </div>
+</div>
+
+<form method="get" class="filter-bar">
+    <div class="filter-bar-head">
+        <h2><i class="fa-solid fa-sliders"></i> Búsqueda multicriterio</h2>
+        <span class="muted-text">Filtra por proveedor, factura y rango de fechas.</span>
+    </div>
+
+    <div class="filter-grid">
+        <div class="filter-field">
+            <label for="f-q">Proveedor o factura</label>
+            <input type="search" id="f-q" name="q" value="{{ filtros.q }}"
+                   placeholder="Ej. NutriPet Colombia S.A.S., FV 1001">
+        </div>
+
+        <div class="filter-field">
+            <label for="f-desde">Fecha desde</label>
+            <input type="date" id="f-desde" name="fecha_desde" value="{{ filtros.fecha_desde }}">
+        </div>
+
+        <div class="filter-field">
+            <label for="f-hasta">Fecha hasta</label>
+            <input type="date" id="f-hasta" name="fecha_hasta" value="{{ filtros.fecha_hasta }}">
+        </div>
+
+        <div class="filter-actions">
+            <button type="submit" class="btn">
+                <i class="fa-solid fa-magnifying-glass"></i> Buscar
+            </button>
+            <a href="{% url 'compras' %}" class="btn btn-secondary">Limpiar</a>
+        </div>
+    </div>
+
+    <div class="filter-summary">
+        <i class="fa-solid fa-circle-info"></i>
+        <span>
+            <strong>{{ resumen.filtradas }}</strong> de <strong>{{ resumen.total }}</strong> compras ·
+            <strong>{{ resumen.monto_filtrado|cop }}</strong> en la selección.
+        </span>
+        {% if filtros.fecha_desde %}
+        <span class="filter-chip">Desde: {{ filtros.fecha_desde }}</span>
+        {% endif %}
+        {% if filtros.fecha_hasta %}
+        <span class="filter-chip">Hasta: {{ filtros.fecha_hasta }}</span>
+        {% endif %}
+    </div>
+</form>
+
+<div class="table-container">
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>N.º</th>
+                    <th>Proveedor</th>
+                    <th>Factura</th>
+                    <th>Fecha</th>
+                    <th class="text-right">Total</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for compra in compras %}
+                <tr>
+                    <td class="cell-muted">{{ compra.id }}</td>
+                    <td><strong>{{ compra.proveedor|default:"Sin proveedor" }}</strong></td>
+                    <td>
+                        {% if compra.numero_factura %}
+                        <span class="badge badge-neutral badge-plain">{{ compra.numero_factura }}</span>
+                        {% else %}
+                        <span class="cell-muted">Sin número</span>
+                        {% endif %}
+                    </td>
+                    <td class="cell-muted">{{ compra.created_at|date:"d/m/Y H:i" }}</td>
+                    <td class="cell-strong text-right">{{ compra.total|cop }}</td>
+                    <td>
+                        <div class="actions">
+                            <a href="{% url 'compra_detalles' compra.id %}" class="btn">Detalles</a>
+                            {% if request.user.es_administrador %}
+                            <form method="POST" action="{% url 'compra_eliminar' compra.id %}" data-confirm="¿Eliminar esta compra? Se revertirá el stock asociado." data-confirm-titulo="Eliminar compra">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-danger">Eliminar</button>
+                            </form>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="empty">
+                        <i class="fa-solid fa-truck-ramp-box"></i>
+                        No hay compras que coincidan con los criterios.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% include 'usuarios/_paginacion.html' %}
+
+{% endblock %}

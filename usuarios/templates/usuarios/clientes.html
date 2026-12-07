@@ -1,0 +1,147 @@
+
+{% extends 'usuarios/base.html' %}
+{% load formato %}
+
+{% block title %}Clientes | Homero Pet Shop{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <h1>Clientes</h1>
+        <p class="subtitle">Directorio y actividad de compra de tus clientes.</p>
+    </div>
+
+    <div class="filter-actions">
+        <a href="{% url 'exportar_clientes_excel' %}" class="btn">
+            <i class="fa-solid fa-file-excel"></i> Exportar Excel
+        </a>
+        <a href="{% url 'exportar_clientes' %}" class="btn btn-secondary">
+            <i class="fa-solid fa-file-csv"></i> CSV
+        </a>
+        <a href="{% url 'cliente_crear' %}" class="btn">Nuevo cliente</a>
+    </div>
+</div>
+
+<div class="module-stats">
+    <div class="module-stat">
+        <span><i class="fa-solid fa-users"></i> Clientes</span>
+        <strong>{{ resumen.total }}</strong>
+        <small>en el directorio</small>
+    </div>
+
+    <div class="module-stat is-success">
+        <span><i class="fa-solid fa-cart-shopping"></i> Con compras</span>
+        <strong>{{ resumen.con_ventas }}</strong>
+        <small>al menos una venta registrada</small>
+    </div>
+
+    <div class="module-stat">
+        <span><i class="fa-solid fa-user-plus"></i> Sin compras</span>
+        <strong>{{ resumen.sin_ventas }}</strong>
+        <small>pendientes de activar</small>
+    </div>
+</div>
+
+<form method="get" class="filter-bar">
+    <div class="filter-bar-head">
+        <h2><i class="fa-solid fa-sliders"></i> Búsqueda multicriterio</h2>
+        <span class="muted-text">Filtra por nombre, correo o teléfono.</span>
+    </div>
+
+    <div class="filter-grid">
+        <div class="filter-field">
+            <label for="f-q">Texto libre</label>
+            <input type="search" id="f-q" name="q" value="{{ q }}"
+                   placeholder="Nombre, correo o celular (300 123 4567)">
+        </div>
+
+        <div class="filter-field">
+            <label for="f-act">Actividad</label>
+            <select id="f-act" name="actividad">
+                <option value="">Todos</option>
+                <option value="con" {% if actividad == 'con' %}selected{% endif %}>Con compras</option>
+                <option value="sin" {% if actividad == 'sin' %}selected{% endif %}>Sin compras</option>
+            </select>
+        </div>
+
+        <div class="filter-actions">
+            <button type="submit" class="btn">
+                <i class="fa-solid fa-magnifying-glass"></i> Buscar
+            </button>
+            <a href="{% url 'clientes' %}" class="btn btn-secondary">Limpiar</a>
+        </div>
+    </div>
+
+    <div class="filter-summary">
+        <i class="fa-solid fa-circle-info"></i>
+        <span><strong>{{ pagina.paginator.count }}</strong> de <strong>{{ resumen.total }}</strong> clientes coinciden.</span>
+        {% if q %}
+        <span class="filter-chip">Texto: {{ q }}</span>
+        {% endif %}
+    </div>
+</form>
+
+<div class="table-container">
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>N.º</th>
+                    <th>Cliente</th>
+                    <th>Contacto</th>
+                    <th>Dirección</th>
+                    <th>Registro</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for cliente in clientes %}
+                <tr>
+                    <td class="cell-muted">{{ cliente.id }}</td>
+                    <td><strong>{{ cliente.nombre }}</strong></td>
+                    <td>
+                        {% if cliente.email %}
+                        <div><i class="fa-solid fa-envelope cell-muted"></i> {{ cliente.email }}</div>
+                        {% endif %}
+                        {% if cliente.telefono %}
+                        <div class="cell-muted"><i class="fa-solid fa-phone"></i> {{ cliente.telefono|telefono_co }}</div>
+                        {% endif %}
+                        {% if not cliente.email and not cliente.telefono %}
+                        <span class="cell-muted">Sin datos de contacto</span>
+                        {% endif %}
+                    </td>
+                    <td class="cell-muted">{{ cliente.direccion|default:"Sin dirección" }}</td>
+                    <td class="cell-muted">{{ cliente.created_at|date:"d/m/Y" }}</td>
+                    <td>
+                        <div class="actions">
+                            {% if request.user.es_administrador %}
+                            <a href="{% url 'cliente_editar' cliente.id %}" class="btn">Editar</a>
+
+                            <form method="POST" action="{% url 'cliente_eliminar' cliente.id %}" data-confirm="¿Eliminar este cliente? Esta acción no se puede deshacer." data-confirm-titulo="Eliminar cliente">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-danger">Eliminar</button>
+                            </form>
+                            {% else %}
+                            <span class="cell-muted">Solo crear</span>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="empty">
+                        <i class="fa-solid fa-user-slash"></i>
+                        No se encontraron clientes con esos criterios.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% include 'usuarios/_paginacion.html' %}
+
+{% endblock %}

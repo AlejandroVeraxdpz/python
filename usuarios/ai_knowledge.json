@@ -1,0 +1,63 @@
+{
+  "alimentacion": {
+    "perros": {
+      "porcentaje_diario": "2-3% del peso corporal ideal",
+      "frecuencia": "2-3 veces al día para adultos",
+      "transicion": "Cambio gradual de dieta en 7-10 días",
+      "alimentos_prohibidos": [
+        "chocolate",
+        "cafeína",
+        "uvas",
+        "pasas",
+        "cebolla",
+        "ajo",
+        "xilitol",
+        "macadamias"
+      ],
+      "señales_bienestar": "Pelaje brillante, energía estable y heces consistentes"
+    },
+    "gatos": {
+      "obligacion_carnica": "Sistema digestivo optimizado para proteínas animales",
+      "requisitos_nutricionales": "Taurina, ácido araquidónico, vitamina A activa",
+      "hidratacion_critica": "Bajo umbral de sed; la comida húmeda es esencial",
+      "alimentos_prohibidos": [
+        "cebolla",
+        "ajo",
+        "pescado crudo en exceso"
+      ],
+      "obesidad_riesgo": "Propensos a obesidad; controlar porciones"
+    },
+    "general": {
+      "porciones": "Basadas en peso ideal, condición corporal, edad y actividad",
+      "agua_siempre": "Acceso ilimitado a agua fresca",
+      "consulta_veterinaria": "Siempre que haya dudas sobre la dieta"
+    }
+  },
+  "salud": {
+    "signos_alerta": {
+      "gastrointestinales": "Vómitos o diarrea por más de 24 h, sangre en heces o vómitos",
+      "neurologicos": "Convulsiones, desorientación o pérdida de conciencia",
+      "respiratorios": "Dificultad para respirar o coloración azulada",
+      "de urgencias": "Trauma severo o hemorragias incontrolables"
+    },
+    "prevencion": {
+      "vacunas": "Calendario según edad y estilo de vida",
+      "desparasitacion": "Cada 3 meses, interna y externa",
+      "revisiones": "Semestrales para adultos, anuales para senior"
+    },
+    "primeros_socorros": "Mantener la calma, transportar al veterinario y NO dar medicamentos humanos"
+  },
+  "cuidado_general": {
+    "higiene": {
+      "cepillado": "Frecuencia según raza: de semanal a diario",
+      "baño": "Según estilo de vida, raza y edad",
+      "limpieza_orejas": "Solución específica, sin hisopos profundos"
+    },
+    "ejercicio": {
+      "perros": "30 minutos a 2 horas diarias, según raza y edad",
+      "gatos": "Juego interactivo de 15-20 minutos diarios",
+      "enriquecimiento": "Juguetes, rascadores y ventanas con vista"
+    },
+    "entorno": "Temperatura adecuada, zona segura e identificación de peligros domésticos"
+  }
+}

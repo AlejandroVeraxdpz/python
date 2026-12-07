@@ -1,0 +1,35 @@
+{% if pagina and pagina.paginator.count %}
+
+<nav class="paginacion" aria-label="Paginación de resultados">
+    <p class="paginacion-info">
+        Mostrando <strong>{{ pagina.start_index }}–{{ pagina.end_index }}</strong>
+        de <strong>{{ pagina.paginator.count }}</strong>
+        registro{{ pagina.paginator.count|pluralize }}
+    </p>
+
+    {% if pagina.paginator.num_pages > 1 %}
+    <div class="paginacion-links">
+        {% if pagina.has_previous %}
+        <a class="page-num" href="{% querystring pagina=pagina.previous_page_number %}"
+           aria-label="Página anterior">Anterior</a>
+        {% endif %}
+
+        {% for num in paginas %}
+            {% if num == pagina.number %}
+            <span class="page-num is-active" aria-current="page">{{ num }}</span>
+            {% else %}
+            <a class="page-num" href="{% querystring pagina=num %}">{{ num }}</a>
+            {% endif %}
+        {% endfor %}
+
+        {% if pagina.has_next %}
+        <a class="page-num" href="{% querystring pagina=pagina.next_page_number %}"
+           aria-label="Página siguiente">Siguiente</a>
+        {% endif %}
+    </div>
+    {% endif %}
+</nav>
+
+{% elif pagina %}
+<p class="paginacion-info">No hay registros que coincidan con la búsqueda.</p>
+{% endif %}

@@ -1,0 +1,262 @@
+{% extends 'usuarios/base.html' %}
+
+{% load formato %}
+
+{% block title %}Panel | Homero Pet Shop{% endblock %}
+
+{% block content %}
+
+<section class="hero-panel">
+    <div class="hero-copy">
+        <span class="hero-eyebrow"><i class="fa-solid fa-circle"></i> Centro de operaciones</span>
+        <h1>Hola, {{ request.user.name|default:"Administrador" }}</h1>
+        <p>Una vista clara de tu negocio. Consulta tus indicadores o pídele a Homero IA que analice los datos por ti.</p>
+        <div class="hero-actions">
+            <button type="button" class="hero-btn hero-btn-primary" data-ia-open>
+                <i class="fa-solid fa-wand-magic-sparkles"></i> Abrir Homero IA
+            </button>
+            <a href="{% url 'productos' %}" class="hero-btn hero-btn-ghost">
+                <i class="fa-solid fa-boxes-stacked"></i> Ver inventario
+            </a>
+        </div>
+    </div>
+    <div class="hero-mark" aria-hidden="true"><i class="fa-solid fa-paw"></i></div>
+</section>
+
+<div class="stats-grid">
+
+    <a href="{% url 'productos' %}" class="stat-card">
+        <div class="stat-icon orange"><i class="fa-solid fa-boxes-stacked"></i></div>
+        <div class="stat-info">
+            <div class="stat-value">{{ total_productos }} <i class="fa-solid fa-arrow-right"></i></div>
+            <div class="stat-label">Productos</div>
+            <div class="stat-hint">Inventario registrado</div>
+        </div>
+    </a>
+
+    <a href="{% url 'categorias' %}" class="stat-card">
+        <div class="stat-icon blue"><i class="fa-solid fa-layer-group"></i></div>
+        <div class="stat-info">
+            <div class="stat-value">{{ total_categorias }} <i class="fa-solid fa-arrow-right"></i></div>
+            <div class="stat-label">Categorías</div>
+            <div class="stat-hint">Catálogo organizado</div>
+        </div>
+    </a>
+
+    <a href="{% url 'clientes' %}" class="stat-card">
+        <div class="stat-icon green"><i class="fa-solid fa-users"></i></div>
+        <div class="stat-info">
+            <div class="stat-value">{{ total_clientes }} <i class="fa-solid fa-arrow-right"></i></div>
+            <div class="stat-label">Clientes</div>
+            <div class="stat-hint">Base de clientes</div>
+        </div>
+    </a>
+
+    <a href="{% url 'ventas' %}" class="stat-card">
+        <div class="stat-icon amber"><i class="fa-solid fa-receipt"></i></div>
+        <div class="stat-info">
+            <div class="stat-value">{{ total_ventas }} <i class="fa-solid fa-arrow-right"></i></div>
+            <div class="stat-label">Ventas</div>
+            <div class="stat-hint">Transacciones registradas</div>
+        </div>
+    </a>
+
+    <a href="{% url 'compras' %}" class="stat-card">
+        <div class="stat-icon yellow"><i class="fa-solid fa-truck"></i></div>
+        <div class="stat-info">
+            <div class="stat-value">{{ total_compras }} <i class="fa-solid fa-arrow-right"></i></div>
+            <div class="stat-label">Compras</div>
+            <div class="stat-hint">Entrada de mercancía</div>
+        </div>
+    </a>
+
+    <a href="{% url 'productos' %}" class="stat-card">
+        <div class="stat-icon red"><i class="fa-solid fa-triangle-exclamation"></i></div>
+        <div class="stat-info">
+            <div class="stat-value">{{ productos_bajo_stock }} <i class="fa-solid fa-arrow-right"></i></div>
+            <div class="stat-label">Existencias bajas</div>
+            <div class="stat-hint">Requieren atención</div>
+        </div>
+    </a>
+
+    {% if request.user.es_administrador %}
+    <a href="{% url 'usuarios' %}" class="stat-card">
+        <div class="stat-icon blue"><i class="fa-solid fa-user-gear"></i></div>
+        <div class="stat-info">
+            <div class="stat-value">{{ total_usuarios }} <i class="fa-solid fa-arrow-right"></i></div>
+            <div class="stat-label">Usuarios</div>
+            <div class="stat-hint">Cuentas del sistema</div>
+        </div>
+    </a>
+
+    <a href="{% url 'roles' %}" class="stat-card">
+        <div class="stat-icon amber"><i class="fa-solid fa-shield-halved"></i></div>
+        <div class="stat-info">
+            <div class="stat-value">{{ total_roles }} <i class="fa-solid fa-arrow-right"></i></div>
+            <div class="stat-label">Permisos</div>
+            <div class="stat-hint">Roles y accesos</div>
+        </div>
+    </a>
+    {% endif %}
+
+</div>
+
+<section class="module-stats" aria-label="Indicadores del mes">
+    <div class="module-stat is-success">
+        <span><i class="fa-solid fa-arrow-trend-up"></i> Ventas del mes</span>
+        <strong>{{ ventas_mes_total|cop }}</strong>
+        <small>facturación en curso</small>
+    </div>
+
+    <div class="module-stat">
+        <span><i class="fa-solid fa-cart-flatbed"></i> Compras del mes</span>
+        <strong>{{ compras_mes_total|cop }}</strong>
+        <small>inversión en mercancía</small>
+    </div>
+
+    <div class="module-stat is-success">
+        <span><i class="fa-solid fa-sack-dollar"></i> Valor de inventario</span>
+        <strong>{{ valor_inventario|cop }}</strong>
+        <small>{{ unidades_inventario }} unidades en almacén</small>
+    </div>
+
+    <div class="module-stat {% if productos_bajo_stock %}is-warning{% endif %}">
+        <span><i class="fa-solid fa-triangle-exclamation"></i> Reposición</span>
+        <strong>{{ productos_bajo_stock }}</strong>
+        <small>productos en o bajo el mínimo</small>
+    </div>
+</section>
+
+<div class="report-tabs">
+    <a href="{% url 'reportes' %}" class="report-tab">
+        <i class="fa-solid fa-chart-column"></i> Reporte de ventas
+    </a>
+    <a href="{% url 'reporte_inventario' %}" class="report-tab">
+        <i class="fa-solid fa-warehouse"></i> Reporte de inventario
+    </a>
+    <a href="{% url 'reporte_clientes' %}" class="report-tab">
+        <i class="fa-solid fa-user-tie"></i> Reporte de clientes
+    </a>
+    <a href="{% url 'exportar_ventas' %}" class="report-tab">
+        <i class="fa-solid fa-file-csv"></i> Exportar ventas
+    </a>
+</div>
+
+<div class="dashboard-grid">
+
+    <section class="card">
+        <div class="card-header">
+            <h2><i class="fa-solid fa-wand-magic-sparkles"></i> Análisis de Homero IA</h2>
+            <button type="button" class="btn btn-secondary btn-sm" data-ia-open>
+                <i class="fa-solid fa-message"></i> Preguntar
+            </button>
+        </div>
+        <div class="card-body">
+            {% if insights_ia %}
+            <ul class="ia-insights">
+                {% for insight in insights_ia %}
+                <li class="ia-insight {{ insight.nivel }}">
+                    <i class="fa-solid {{ insight.icono }}"></i>
+                    <span>{{ insight.texto }}</span>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <p class="muted-text">Aún no hay datos suficientes para generar análisis.</p>
+            {% endif %}
+        </div>
+    </section>
+
+    <section class="card">
+        <div class="card-header">
+            <h2><i class="fa-solid fa-compass"></i> Guía rápida</h2>
+        </div>
+        <div class="card-body">
+            <ul class="guide-list">
+                <li class="guide-item">
+                    <span class="guide-num">01</span>
+                    <span><strong>Carga tu catálogo</strong><span>Crea categorías y productos con sus existencias.</span></span>
+                </li>
+                <li class="guide-item">
+                    <span class="guide-num">02</span>
+                    <span><strong>Registra operaciones</strong><span>Usa «Nueva venta» en el menú lateral.</span></span>
+                </li>
+                <li class="guide-item">
+                    <span class="guide-num">03</span>
+                    <span><strong>Pregúntale a la IA</strong><span>Consulta existencias, utilidades o clientes en lenguaje natural.</span></span>
+                </li>
+            </ul>
+        </div>
+    </section>
+
+</div>
+
+<div class="report-grid is-wide">
+
+    <section class="card">
+        <div class="card-header">
+            <h2><i class="fa-solid fa-box-open"></i> Existencias que requieren atención</h2>
+            <a href="{% url 'reporte_inventario' %}" class="btn btn-secondary btn-sm">Ver inventario</a>
+        </div>
+        <div class="card-body">
+            {% if stock_critico %}
+            <div class="rank-list">
+                {% for producto in stock_critico %}
+                <div class="rank-item">
+                    <div class="rank-head">
+                        <strong>{{ producto.nombre }}</strong>
+                        <span>
+                            {% if producto.stock == 0 %}
+                            <span class="badge badge-danger">Agotado</span>
+                            {% else %}
+                            <span class="badge badge-warning">{{ producto.stock }} / {{ producto.stock_minimo }}</span>
+                            {% endif %}
+                        </span>
+                    </div>
+                    <div class="rank-track">
+                        {% if producto.stock_minimo %}
+                        <div class="rank-fill" style="width: {% widthratio producto.stock producto.stock_minimo 100 %}%;"></div>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="muted-text">Todos los productos están por encima de su stock mínimo.</p>
+            {% endif %}
+        </div>
+    </section>
+
+    <section class="card">
+        <div class="card-header">
+            <h2><i class="fa-solid fa-receipt"></i> Ventas recientes</h2>
+            <a href="{% url 'ventas' %}" class="btn btn-secondary btn-sm">Ver todas</a>
+        </div>
+        <div class="card-body">
+            {% if ventas_recientes %}
+            <div class="rank-list">
+                {% for venta in ventas_recientes %}
+                <div class="rank-item">
+                    <div class="rank-head">
+                        <strong>{{ venta.cliente.nombre|default:"Sin cliente" }}</strong>
+                        <span>{{ venta.total|cop }}</span>
+                    </div>
+                    <div class="cell-muted">
+                        {{ venta.created_at|date:"d/m/Y H:i" }}
+                        &middot;
+                        {% if venta.estado %}
+                        <span class="badge badge-neutral badge-plain">{{ venta.estado }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="muted-text">Aún no hay ventas registradas.</p>
+            {% endif %}
+        </div>
+    </section>
+
+</div>
+
+{% endblock %}

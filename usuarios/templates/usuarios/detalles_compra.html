@@ -1,0 +1,66 @@
+{% extends 'usuarios/base.html' %}
+
+{% load formato %}
+
+{% block title %}Detalles de compra | Homero Pet Shop{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <h1>Compra #{{ compra.id }}</h1>
+        <p class="subtitle">
+            Proveedor: {{ compra.proveedor|default:"No especificado" }}
+            | Factura: {{ compra.numero_factura|default:"Sin factura" }}
+        </p>
+    </div>
+
+    <a href="{% url 'detalle_compra_crear' compra.id %}" class="btn">
+        Agregar producto
+    </a>
+</div>
+
+<div class="table-container">
+    <table>
+        <thead>
+            <tr>
+                <th>Producto</th>
+                <th>Categoría</th>
+                <th>Cantidad</th>
+                <th>Precio de compra</th>
+                <th>Subtotal</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for detalle in detalles %}
+            <tr>
+                <td>{{ detalle.producto.nombre }}</td>
+                <td>{{ detalle.producto.categoria.nombre }}</td>
+                <td>{{ detalle.cantidad }}</td>
+                <td>{{ detalle.precio_compra|cop }}</td>
+                <td>{{ detalle.subtotal|cop }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5" class="empty">
+                    Esta compra todavía no tiene productos.
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div class="total-box">
+        <span>Total de compra</span>
+        <strong>{{ compra.total|cop }}</strong>
+    </div>
+
+    <div class="spacer-top">
+        <a href="{% url 'compras' %}" class="btn btn-secondary">
+            Volver a compras
+        </a>
+    </div>
+</div>
+
+{% endblock %}

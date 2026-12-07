@@ -1,0 +1,42 @@
+{% extends 'usuarios/base.html' %}
+
+{% block title %}{{ titulo }} | Homero Pet Shop{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <h1>{{ titulo }}</h1>
+        <p class="subtitle">Registra los datos generales de la compra.</p>
+    </div>
+    <a href="{% url 'compras' %}" class="btn">Volver</a>
+</div>
+
+<div class="form-container">
+    <form method="POST">
+        {% csrf_token %}
+
+        <div class="form-group">
+            <label for="{{ form.proveedor.id_for_label }}">Proveedor</label>
+            {{ form.proveedor }}
+            {% if form.proveedor.errors %}
+                <div class="error">{{ form.proveedor.errors }}</div>
+            {% endif %}
+        </div>
+
+        <div class="form-group">
+            <label for="{{ form.numero_factura.id_for_label }}">Número de factura</label>
+            {{ form.numero_factura }}
+            {% if form.numero_factura.errors %}
+                <div class="error">{{ form.numero_factura.errors }}</div>
+            {% endif %}
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn">Guardar y agregar productos</button>
+            <a href="{% url 'compras' %}" class="btn btn-danger">Cancelar</a>
+        </div>
+    </form>
+</div>
+
+{% endblock %}

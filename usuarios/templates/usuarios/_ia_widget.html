@@ -1,0 +1,123 @@
+{% load static %}
+
+<div class="ia-widget" id="ia-widget"
+     data-chat-url="{% url 'ia_chat' %}"
+     data-historial-url="{% url 'ia_historial' %}"
+     data-limpiar-url="{% url 'ia_limpiar' %}"
+     data-feedback-url="{% url 'ia_feedback' %}"
+     data-conversaciones-url="{% url 'ia_conversaciones' %}"
+     data-estado-url="{% url 'ia_estado' %}"
+     data-alertas-url="{% url 'ia_alertas' %}">
+
+    <button type="button" class="ia-toggle" id="ia-toggle"
+            aria-label="Abrir asistente Homero IA" aria-expanded="false">
+        <i class="fa-solid fa-robot"></i>
+        <span class="ia-toggle-badge" id="ia-alert-badge" hidden>0</span>
+    </button>
+
+    <section class="ia-panel" id="ia-panel" role="dialog" aria-modal="true"
+             aria-label="Asistente Homero IA" tabindex="-1">
+
+        <header class="ia-header">
+            <div class="ia-avatar">
+                <i class="fa-solid fa-robot"></i>
+            </div>
+            <div class="ia-header-info">
+                <strong>Homero IA</strong>
+                <span id="ia-estado">
+                    <i class="fa-solid fa-circle ia-status-dot"></i>
+                    Comprobando estado...
+                </span>
+            </div>
+            <div class="ia-header-actions">
+                <button type="button" class="ia-icon-btn" id="ia-history"
+                        title="Conversaciones" aria-label="Ver conversaciones">
+                    <i class="fa-solid fa-clock-rotate-left"></i>
+                </button>
+                <button type="button" class="ia-icon-btn" id="ia-new"
+                        title="Nueva conversación" aria-label="Nueva conversación">
+                    <i class="fa-solid fa-plus"></i>
+                </button>
+                <button type="button" class="ia-close" id="ia-close"
+                        aria-label="Cerrar asistente">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+        </header>
+
+        <div class="ia-drawer" id="ia-history-panel" hidden>
+            <div class="ia-drawer-head">
+                <strong>Conversaciones</strong>
+                <button type="button" class="ia-icon-btn" id="ia-history-close"
+                        aria-label="Cerrar conversaciones">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="ia-drawer-list" id="ia-history-list"></div>
+        </div>
+
+        <!-- Modal de confirmación para eliminar conversación -->
+        <div class="ia-modal" id="ia-modal-eliminar" hidden role="dialog" aria-modal="true"
+             aria-labelledby="ia-modal-eliminar-titulo" aria-describedby="ia-modal-eliminar-texto">
+            <div class="ia-modal-fondo"></div>
+            <div class="ia-modal-contenido">
+                <div class="ia-modal-cabecera">
+                    <strong id="ia-modal-eliminar-titulo">Eliminar conversación</strong>
+                    <button type="button" class="ia-modal-cerrar" id="ia-modal-eliminar-cerrar"
+                            aria-label="Cerrar">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+                <div class="ia-modal-cuerpo">
+                    <p id="ia-modal-eliminar-texto">
+                        ¿Eliminar esta conversación y todos sus mensajes? Esta acción no se puede deshacer.
+                    </p>
+                </div>
+                <div class="ia-modal-pie">
+                    <button type="button" class="ia-modal-btn ia-modal-btn-secundario" id="ia-modal-eliminar-cancelar">
+                        Cancelar
+                    </button>
+                    <button type="button" class="ia-modal-btn ia-modal-btn-peligro" id="ia-modal-eliminar-confirmar">
+                        Eliminar
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="ia-messages" id="ia-messages" role="log" aria-live="polite">
+            <div class="ia-msg ia-msg-ia">
+                <div class="ia-bubble">
+                    Hola{% if request.user.name %}, {{ request.user.name }}{% endif %}.
+                    Soy <strong>Homero IA</strong>, tu asistente local.
+                    Puedo consultar inventario, ventas y clientes, analizar
+                    utilidad, registrar operaciones y responder preguntas
+                    generales.
+                    <br><br>
+                    ¿En qué te ayudo?
+                </div>
+            </div>
+        </div>
+
+        <div class="ia-suggestions" id="ia-suggestions"></div>
+
+        <form class="ia-form" id="ia-form" autocomplete="off">
+            {% csrf_token %}
+            <button type="button" class="ia-mic" id="ia-mic"
+                    title="Dictar por voz" aria-label="Dictar por voz">
+                <i class="fa-solid fa-microphone"></i>
+            </button>
+            <textarea id="ia-input" rows="1" maxlength="500"
+                      placeholder="Pregúntame o dame una orden..."></textarea>
+            <button type="submit" id="ia-send" aria-label="Enviar mensaje">
+                <i class="fa-solid fa-paper-plane"></i>
+            </button>
+        </form>
+
+        <div class="ia-foot">
+            <i class="fa-solid fa-lock"></i>
+            IA local · reglas del sistema + modelo
+        </div>
+
+    </section>
+
+</div>

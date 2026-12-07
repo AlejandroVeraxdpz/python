@@ -1,0 +1,304 @@
+
+{% extends 'usuarios/base.html' %}
+
+{% load formato %}
+
+{% block title %}Reporte de ventas | Homero Pet Shop{% endblock %}
+
+{% block content %}
+
+<section class="report-hero">
+    <div class="report-hero-top">
+        <div>
+            <span class="report-eyebrow">
+                <i class="fa-solid fa-chart-line"></i> Reporte ejecutivo
+            </span>
+            <h1>Reporte de ventas</h1>
+            <p class="subtitle">
+                Facturación, utilidad y tendencia diaria del negocio.
+            </p>
+
+            <div class="report-hero-meta">
+                <span class="report-stamp">
+                    <i class="fa-solid fa-calendar-days"></i> {{ etiqueta }}
+                </span>
+                {% if desde %}
+                <span class="report-stamp">
+                    <i class="fa-solid fa-arrow-right-long"></i>
+                    {{ desde }} → {{ hasta|default:"hoy" }}
+                </span>
+                {% endif %}
+                <span class="report-stamp">
+                    <i class="fa-solid fa-clock"></i>
+                    Actualizado hoy
+                </span>
+            </div>
+        </div>
+
+        <div class="report-hero-actions">
+            <a href="{% url 'reportes_pdf' %}?{{ request.GET.urlencode }}"
+               class="btn btn-primary">
+                <i class="fa-solid fa-file-pdf"></i> Descargar PDF
+            </a>
+            <a href="{% querystring excel=1 %}"
+               class="btn btn-secondary">
+                <i class="fa-solid fa-file-excel"></i> Excel
+            </a>
+            <a href="{% url 'ventas' %}" class="btn btn-secondary">
+                <i class="fa-solid fa-receipt"></i> Ventas
+            </a>
+        </div>
+    </div>
+</section>
+
+<div class="report-tabs">
+    <a href="{% url 'reportes' %}" class="report-tab is-active">
+        <i class="fa-solid fa-chart-column"></i> Ventas
+    </a>
+    <a href="{% url 'reporte_inventario' %}" class="report-tab">
+        <i class="fa-solid fa-warehouse"></i> Inventario
+    </a>
+    <a href="{% url 'reporte_clientes' %}" class="report-tab">
+        <i class="fa-solid fa-user-tie"></i> Clientes
+    </a>
+</div>
+
+<form method="get" class="report-toolbar">
+    <div class="filter-field">
+        <label for="f-desde">Desde</label>
+        <input type="date" id="f-desde" name="desde" value="{{ desde }}">
+    </div>
+
+    <div class="filter-field">
+        <label for="f-hasta">Hasta</label>
+        <input type="date" id="f-hasta" name="hasta" value="{{ hasta }}">
+    </div>
+
+    <div class="filter-actions">
+        <button type="submit" class="btn btn-primary">
+            <i class="fa-solid fa-rotate"></i> Aplicar rango
+        </button>
+        <a href="{% url 'reportes' %}" class="btn btn-secondary">Mes en curso</a>
+    </div>
+</form>
+
+<div class="kpi-row is-hero">
+    <article class="kpi-card">
+        <div class="kpi-head">
+            <span class="kpi-label">Facturación</span>
+            <span class="kpi-icon"><i class="fa-solid fa-sack-dollar"></i></span>
+        </div>
+        <strong class="kpi-value">{{ total_ventas|cop }}</strong>
+        <div class="kpi-foot">
+            <i class="fa-solid fa-arrow-trend-up"></i>
+            ingresos brutos del rango
+        </div>
+    </article>
+
+    <article class="kpi-card {% if utilidad >= 0 %}is-success{% else %}is-danger{% endif %}">
+        <div class="kpi-head">
+            <span class="kpi-label">Utilidad estimada</span>
+            <span class="kpi-icon"><i class="fa-solid fa-coins"></i></span>
+        </div>
+        <strong class="kpi-value">{{ utilidad|cop }}</strong>
+        <div class="kpi-foot">
+            <i class="fa-solid fa-calculator"></i>
+            ventas menos compras
+        </div>
+    </article>
+
+    <article class="kpi-card is-info">
+        <div class="kpi-head">
+            <span class="kpi-label">Compra promedio</span>
+            <span class="kpi-icon"><i class="fa-solid fa-receipt"></i></span>
+        </div>
+        <strong class="kpi-value">{{ ticket_promedio|cop }}</strong>
+        <div class="kpi-foot">
+            <i class="fa-solid fa-divide"></i>
+            por venta registrada
+        </div>
+    </article>
+
+    <article class="kpi-card is-warning">
+        <div class="kpi-head">
+            <span class="kpi-label">Ventas en el rango</span>
+            <span class="kpi-icon"><i class="fa-solid fa-basket-shopping"></i></span>
+        </div>
+        <strong class="kpi-value">{{ cantidad_ventas }}</strong>
+        <div class="kpi-foot">
+            <i class="fa-solid fa-receipt"></i>
+            transacciones
+        </div>
+    </article>
+</div>
+
+<div class="report-summary">
+    <div class="summary-item">
+        <i class="fa-solid fa-chart-pie"></i>
+        <div>
+            <strong>{{ cantidad_ventas }}</strong> venta{{ cantidad_ventas|pluralize }}
+            generó <strong>{{ total_ventas|cop }}</strong> en el periodo
+            <strong>{{ etiqueta|lower }}</strong>.
+        </div>
+    </div>
+
+    <div class="summary-item" style="border-left-color:{% if utilidad >= 0 %}var(--success){% else %}var(--danger){% endif %};">
+        <i class="fa-solid {% if utilidad >= 0 %}fa-circle-check{% else %}fa-triangle-exclamation{% endif %}"
+           style="color:{% if utilidad >= 0 %}var(--success){% else %}var(--danger){% endif %};"></i>
+        <div>
+            La utilidad estimada es de <strong>{{ utilidad|cop }}</strong>
+            sobre facturación de <strong>{{ total_ventas|cop }}</strong>.
+        </div>
+    </div>
+
+    <div class="summary-item" style="border-left-color:var(--info);">
+        <i class="fa-solid fa-triangle-exclamation" style="color:var(--info);"></i>
+        <div>
+            <strong>{{ productos_agotados }}</strong> producto{{ productos_agotados|pluralize }}
+            agotado{{ productos_agotados|pluralize }} y
+            <strong>{{ productos_bajo_stock }}</strong> con stock bajo.
+        </div>
+    </div>
+</div>
+
+<section class="card" style="margin-bottom:20px;">
+    <div class="card-header">
+        <h2><i class="fa-solid fa-chart-column"></i> Ventas por día</h2>
+        <span class="muted-text">
+            {{ por_dia|length }} día{{ por_dia|length|pluralize }} con movimiento
+        </span>
+    </div>
+    <div class="card-body">
+        {% if por_dia %}
+        <div class="chart-shell">
+            <div class="chart">
+                {% for fila in por_dia %}
+                <div class="chart-col" title="{{ fila.dia }} · {{ fila.monto|cop }}">
+                    <span class="chart-value">{{ fila.monto|cop }}</span>
+                    <div class="chart-bar" style="height: {{ fila.porcentaje }}%;"></div>
+                    <span class="chart-label">{{ fila.dia|date:"d/m" }}</span>
+                </div>
+                {% endfor %}
+            </div>
+            <div class="chart-axis">
+                <span>Menor</span>
+                <span>Ventas diarias en el rango seleccionado</span>
+                <span>Mayor</span>
+            </div>
+        </div>
+        {% else %}
+        <div class="chart-empty">
+            <i class="fa-solid fa-chart-simple"></i>&nbsp;
+            No hay ventas en el rango seleccionado.
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<div class="report-grid is-wide">
+
+    <section class="card">
+        <div class="card-header">
+            <h2><i class="fa-solid fa-trophy"></i> Productos más vendidos</h2>
+            <a href="{% url 'reporte_inventario' %}" class="btn btn-secondary btn-sm">
+                Inventario
+            </a>
+        </div>
+        <div class="card-body">
+            {% if top_productos %}
+            <div class="rank-list">
+                {% for fila in top_productos %}
+                <div class="rank-item">
+                    <div class="rank-head">
+                        <strong>{{ fila.producto__nombre }}</strong>
+                        <span>{{ fila.ingreso|cop }}</span>
+                    </div>
+                    <div class="rank-track">
+                        <div class="rank-fill" style="width: {{ fila.pct|default:100 }}%;"></div>
+                    </div>
+                    <div class="cell-muted">
+                        {{ fila.unidades }} unidad{{ fila.unidades|pluralize }}
+                        vendida{{ fila.unidades|pluralize }}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="muted-text">Sin ventas en el rango para armar el ranking.</p>
+            {% endif %}
+        </div>
+    </section>
+
+    <section class="card">
+        <div class="card-header">
+            <h2><i class="fa-solid fa-crown"></i> Clientes más importantes</h2>
+            <a href="{% url 'reporte_clientes' %}" class="btn btn-secondary btn-sm">
+                Clientes
+            </a>
+        </div>
+        <div class="card-body">
+            {% if top_clientes %}
+            <div class="rank-list">
+                {% for fila in top_clientes %}
+                <div class="rank-item">
+                    <div class="rank-head">
+                        <strong>{{ fila.cliente__nombre }}</strong>
+                        <span>{{ fila.total|cop }}</span>
+                    </div>
+                    <div class="rank-track">
+                        <div class="rank-fill is-alt" style="width: {{ fila.pct|default:100 }}%;"></div>
+                    </div>
+                    <div class="cell-muted">
+                        {{ fila.compras }} venta{{ fila.compras|pluralize }}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="muted-text">Aún no hay clientes con compras en este rango.</p>
+            {% endif %}
+        </div>
+    </section>
+
+</div>
+
+<section class="card">
+    <div class="card-header">
+        <h2><i class="fa-solid fa-triangle-exclamation"></i> Alertas de inventario</h2>
+        <a href="{% url 'reporte_inventario' %}" class="btn btn-secondary btn-sm">
+            Ver inventario
+        </a>
+    </div>
+    <div class="card-body">
+        <div class="kpi-row is-hero" style="margin-bottom:0;">
+            <article class="kpi-card {% if productos_agotados %}is-danger{% endif %}">
+                <div class="kpi-head">
+                    <span class="kpi-label">Productos agotados</span>
+                    <span class="kpi-icon"><i class="fa-solid fa-ban"></i></span>
+                </div>
+                <strong class="kpi-value">{{ productos_agotados }}</strong>
+                <div class="kpi-foot">sin unidades disponibles</div>
+            </article>
+
+            <article class="kpi-card {% if productos_bajo_stock %}is-warning{% endif %}">
+                <div class="kpi-head">
+                    <span class="kpi-label">Con stock bajo</span>
+                    <span class="kpi-icon"><i class="fa-solid fa-box-open"></i></span>
+                </div>
+                <strong class="kpi-value">{{ productos_bajo_stock }}</strong>
+                <div class="kpi-foot">en o por debajo del mínimo</div>
+            </article>
+
+            <article class="kpi-card is-info">
+                <div class="kpi-head">
+                    <span class="kpi-label">Compra promedio</span>
+                    <span class="kpi-icon"><i class="fa-solid fa-receipt"></i></span>
+                </div>
+                <strong class="kpi-value">{{ ticket_promedio|cop }}</strong>
+                <div class="kpi-foot">ingreso por transacción</div>
+            </article>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

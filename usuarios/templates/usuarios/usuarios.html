@@ -1,0 +1,145 @@
+
+{% extends 'usuarios/base.html' %}
+
+{% block title %}Usuarios | Homero Pet Shop{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <h1>Usuarios</h1>
+        <p class="subtitle">Cuentas, accesos y roles de Homero Pet Shop.</p>
+    </div>
+
+    <a href="{% url 'usuario_crear' %}" class="btn">Nuevo usuario</a>
+</div>
+
+<div class="module-stats">
+    <div class="module-stat">
+        <span><i class="fa-solid fa-user-gear"></i> Usuarios</span>
+        <strong>{{ resumen.total }}</strong>
+        <small>cuentas registradas</small>
+    </div>
+
+    <div class="module-stat is-success">
+        <span><i class="fa-solid fa-user-shield"></i> Administradores</span>
+        <strong>{{ resumen.admins }}</strong>
+        <small>con acceso total</small>
+    </div>
+
+    <div class="module-stat">
+        <span><i class="fa-solid fa-id-badge"></i> Roles</span>
+        <strong>{{ roles|length }}</strong>
+        <small>perfiles disponibles</small>
+    </div>
+</div>
+
+<form method="get" class="filter-bar">
+    <div class="filter-bar-head">
+        <h2><i class="fa-solid fa-sliders"></i> Búsqueda multicriterio</h2>
+        <span class="muted-text">Filtra por nombre, correo o rol.</span>
+    </div>
+
+    <div class="filter-grid">
+        <div class="filter-field">
+            <label for="f-q">Texto libre</label>
+            <input type="search" id="f-q" name="q" value="{{ q }}"
+                   placeholder="Nombre o correo (ej. juan.perez@gmail.com)">
+        </div>
+
+        <div class="filter-field">
+            <label for="f-rol">Rol</label>
+            <select id="f-rol" name="rol">
+                <option value="">Todos</option>
+                {% for rol in roles %}
+                <option value="{{ rol.id }}" {% if rol_sel == rol.id|stringformat:'s' %}selected{% endif %}>
+                    {{ rol.nombre_capitalizado }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="filter-actions">
+            <button type="submit" class="btn">
+                <i class="fa-solid fa-magnifying-glass"></i> Buscar
+            </button>
+            <a href="{% url 'usuarios' %}" class="btn btn-secondary">Limpiar</a>
+        </div>
+    </div>
+
+    <div class="filter-summary">
+        <i class="fa-solid fa-circle-info"></i>
+        <span><strong>{{ pagina.paginator.count }}</strong> de <strong>{{ resumen.total }}</strong> usuarios coinciden.</span>
+        {% if q %}
+        <span class="filter-chip">Texto: {{ q }}</span>
+        {% endif %}
+        {% if rol_sel %}
+        <span class="filter-chip">Rol filtrado</span>
+        {% endif %}
+    </div>
+</form>
+
+<div class="table-container">
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>N.º</th>
+                    <th>Usuario</th>
+                    <th>Rol</th>
+                    <th>Registro</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for usuario in usuarios %}
+                <tr>
+                    <td class="cell-muted">{{ usuario.id }}</td>
+                    <td>
+                        <strong>{{ usuario.name }}</strong>
+                        <div class="cell-muted">{{ usuario.email }}</div>
+                    </td>
+                    <td>
+                        {% if usuario.rol %}
+                            {% if usuario.rol.name|lower == 'admin' %}
+                                <span class="badge badge-primary">{{ usuario.rol.nombre_capitalizado }}</span>
+                            {% else %}
+                                <span class="badge badge-neutral">{{ usuario.rol.nombre_capitalizado }}</span>
+                            {% endif %}
+                        {% else %}
+                            <span class="badge badge-warning">Sin rol</span>
+                        {% endif %}
+                    </td>
+                    <td class="cell-muted">{{ usuario.created_at|date:"d/m/Y" }}</td>
+                    <td>
+                        <div class="actions">
+                            {% if request.user.es_administrador %}
+                            <a href="{% url 'usuario_editar' usuario.id %}" class="btn">Editar</a>
+
+                            <form method="POST" action="{% url 'usuario_eliminar' usuario.id %}" data-confirm="¿Eliminar este usuario? Esta acción no se puede deshacer." data-confirm-titulo="Eliminar usuario">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-danger">Eliminar</button>
+                            </form>
+                            {% else %}
+                            <span class="cell-muted">Solo crear</span>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="empty">
+                        <i class="fa-solid fa-user-slash"></i>
+                        No se encontraron usuarios con esos criterios.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% include 'usuarios/_paginacion.html' %}
+
+{% endblock %}

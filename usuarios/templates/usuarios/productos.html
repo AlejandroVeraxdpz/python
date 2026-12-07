@@ -1,0 +1,210 @@
+
+{% extends 'usuarios/base.html' %}
+
+{% load formato %}
+
+{% block title %}Productos | Homero Pet Shop{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <h1>Gestión de productos</h1>
+        <p class="subtitle">Inventario de Homero Pet Shop</p>
+    </div>
+
+    <div class="filter-actions">
+        <a href="{% url 'exportar_productos_excel' %}" class="btn">
+            <i class="fa-solid fa-file-excel"></i> Exportar Excel
+        </a>
+        <a href="{% url 'exportar_productos' %}" class="btn btn-secondary">
+            <i class="fa-solid fa-file-csv"></i> CSV
+        </a>
+        <a href="{% url 'producto_crear' %}" class="btn">Nuevo producto</a>
+    </div>
+</div>
+
+<div class="module-stats">
+    <div class="module-stat">
+        <span><i class="fa-solid fa-boxes-stacked"></i> Productos</span>
+        <strong>{{ resumen.total }}</strong>
+        <small>registrados en el catálogo</small>
+    </div>
+
+    <div class="module-stat {% if resumen.bajo_stock %}is-warning{% endif %}">
+        <span><i class="fa-solid fa-triangle-exclamation"></i> Existencias bajas</span>
+        <strong>{{ resumen.bajo_stock }}</strong>
+        <small>en o por debajo del mínimo</small>
+    </div>
+
+    <div class="module-stat {% if resumen.agotados %}is-danger{% endif %}">
+        <span><i class="fa-solid fa-ban"></i> Agotados</span>
+        <strong>{{ resumen.agotados }}</strong>
+        <small>sin unidades disponibles</small>
+    </div>
+
+    <div class="module-stat is-success">
+        <span><i class="fa-solid fa-sack-dollar"></i> Valor de inventario</span>
+        <strong>{{ resumen.valor|cop }}</strong>
+        <small>precio de venta × existencias</small>
+    </div>
+</div>
+
+<form method="get" class="filter-bar">
+    <div class="filter-bar-head">
+        <h2><i class="fa-solid fa-sliders"></i> Búsqueda multicriterio</h2>
+        <span class="muted-text">Combina texto, categoría, precio y nivel de existencias.</span>
+    </div>
+
+    <div class="filter-grid">
+        <div class="filter-field">
+            <label for="f-q">Texto libre</label>
+            <input type="search" id="f-q" name="q" value="{{ filtros.q }}"
+                   placeholder="Nombre, descripción o categoría">
+        </div>
+
+        <div class="filter-field">
+            <label for="f-cat">Categoría</label>
+            <select id="f-cat" name="categoria">
+                <option value="">Todas</option>
+                {% for categoria in categorias %}
+                <option value="{{ categoria.id }}"
+                        {% if filtros.categoria == categoria.id|stringformat:'s' %}selected{% endif %}>
+                    {{ categoria.nombre }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="filter-field">
+            <label for="f-stock">Nivel de existencias</label>
+            <select id="f-stock" name="stock">
+                <option value="">Todos</option>
+                <option value="disponible" {% if filtros.stock == 'disponible' %}selected{% endif %}>Disponible</option>
+                <option value="bajo" {% if filtros.stock == 'bajo' %}selected{% endif %}>Existencias bajas</option>
+                <option value="agotado" {% if filtros.stock == 'agotado' %}selected{% endif %}>Agotado</option>
+            </select>
+        </div>
+
+        <div class="filter-field">
+            <label for="f-pmin">Precio mínimo</label>
+            <input type="number" id="f-pmin" name="precio_min" min="0" step="0.01"
+                   value="{{ filtros.precio_min }}" placeholder="0.00">
+        </div>
+
+        <div class="filter-field">
+            <label for="f-pmax">Precio máximo</label>
+            <input type="number" id="f-pmax" name="precio_max" min="0" step="0.01"
+                   value="{{ filtros.precio_max }}" placeholder="9999.00">
+        </div>
+
+        <div class="filter-field">
+            <label for="f-orden">Ordenar por</label>
+            <select id="f-orden" name="orden">
+                <option value="id" {% if filtros.orden == 'id' %}selected{% endif %}>Recientes</option>
+                <option value="nombre" {% if filtros.orden == 'nombre' %}selected{% endif %}>Nombre A–Z</option>
+                <option value="-nombre" {% if filtros.orden == '-nombre' %}selected{% endif %}>Nombre Z–A</option>
+                <option value="precio" {% if filtros.orden == 'precio' %}selected{% endif %}>Precio menor</option>
+                <option value="-precio" {% if filtros.orden == '-precio' %}selected{% endif %}>Precio mayor</option>
+                <option value="stock" {% if filtros.orden == 'stock' %}selected{% endif %}>Menos existencias</option>
+                <option value="-stock" {% if filtros.orden == '-stock' %}selected{% endif %}>Más existencias</option>
+            </select>
+        </div>
+
+        <div class="filter-actions">
+            <button type="submit" class="btn">
+                <i class="fa-solid fa-magnifying-glass"></i> Buscar
+            </button>
+            <a href="{% url 'productos' %}" class="btn btn-secondary">Limpiar</a>
+        </div>
+    </div>
+
+    <div class="filter-summary">
+        <i class="fa-solid fa-circle-info"></i>
+        <span>
+            <strong>{{ productos.paginator.count }}</strong>
+            de <strong>{{ resumen.total }}</strong> productos coinciden con los criterios.
+        </span>
+        {% if filtros.q %}
+        <span class="filter-chip">Texto: {{ filtros.q }}</span>
+        {% endif %}
+        {% if filtros.stock %}
+        <span class="filter-chip">Existencias: {{ filtros.stock }}</span>
+        {% endif %}
+    </div>
+</form>
+
+<div class="table-container">
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>N.º</th>
+                    <th>Producto</th>
+                    <th>Categoría</th>
+                    <th>Precio</th>
+                    <th>Existencias</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for producto in productos %}
+                <tr>
+                    <td class="cell-muted">{{ producto.id }}</td>
+                    <td>
+                        <span class="cell-name"><strong>{{ producto.nombre }}</strong></span>
+                        <span class="cell-desc">{{ producto.descripcion|default:"Sin descripción"|truncatechars:70 }}</span>
+                    </td>
+                    <td>{{ producto.categoria.nombre }}</td>
+                    <td class="cell-strong">{{ producto.precio|cop }}</td>
+                    <td>
+                        {% if producto.stock == 0 %}
+                            <span class="badge badge-danger">0 unidades</span>
+                        {% elif producto.stock <= producto.stock_minimo %}
+                            <span class="badge badge-warning">{{ producto.stock }} unidades</span>
+                        {% else %}
+                            <span class="badge badge-success">{{ producto.stock }} unidades</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if producto.stock == 0 %}
+                            <span class="badge badge-danger">Agotado</span>
+                        {% elif producto.stock <= producto.stock_minimo %}
+                            <span class="badge badge-warning">Reponer</span>
+                        {% else %}
+                            <span class="badge badge-success">Disponible</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div class="actions">
+                            {% if request.user.es_administrador %}
+                            <a href="{% url 'producto_editar' producto.id %}" class="btn">Editar</a>
+
+                            <form method="POST" action="{% url 'producto_eliminar' producto.id %}" data-confirm="¿Eliminar este producto? Esta acción no se puede deshacer." data-confirm-titulo="Eliminar producto">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-danger">Eliminar</button>
+                            </form>
+                            {% else %}
+                            <span class="cell-muted">Solo crear</span>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="empty">
+                        <i class="fa-solid fa-box-open"></i>
+                        No se encontraron productos con esos criterios.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% include 'usuarios/_paginacion.html' %}
+
+{% endblock %}

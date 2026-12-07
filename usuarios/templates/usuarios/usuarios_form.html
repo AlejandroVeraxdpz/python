@@ -1,0 +1,39 @@
+
+{% extends 'usuarios/base.html' %}
+
+{% block title %}{{ titulo }} | Homero Pet Shop{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <h1>{{ titulo }}</h1>
+        <p class="subtitle">Información de acceso del usuario.</p>
+    </div>
+</div>
+
+<div class="form-container">
+    <form method="POST">
+        {% csrf_token %}
+
+        {% for field in form %}
+        <div class="form-group">
+            <label>{{ field.label }}</label>
+            {{ field }}
+
+            {% if field.name == 'password' and titulo == 'Editar usuario' %}
+                <small class="subtitle">Déjala vacía para conservar la contraseña actual.</small>
+            {% endif %}
+
+            {% for error in field.errors %}
+                <small class="form-error">{{ error }}</small>
+            {% endfor %}
+        </div>
+        {% endfor %}
+
+        <button type="submit" class="btn">Guardar usuario</button>
+        <a href="{% url 'usuarios' %}" class="btn btn-secondary">Cancelar</a>
+    </form>
+</div>
+
+{% endblock %}

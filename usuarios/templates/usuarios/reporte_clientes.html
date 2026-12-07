@@ -1,0 +1,225 @@
+
+{% extends 'usuarios/base.html' %}
+
+{% load formato %}
+
+{% block title %}Reporte de clientes | Homero Pet Shop{% endblock %}
+
+{% block content %}
+
+<section class="report-hero">
+    <div class="report-hero-top">
+        <div>
+            <span class="report-eyebrow">
+                <i class="fa-solid fa-user-tie"></i> Reporte ejecutivo
+            </span>
+            <h1>Reporte de clientes</h1>
+            <p class="subtitle">
+                Frecuencia de compra, valor y último contacto.
+            </p>
+
+            <div class="report-hero-meta">
+                <span class="report-stamp">
+                    <i class="fa-solid fa-users"></i>
+                    {{ total_clientes }} cliente{{ total_clientes|pluralize }}
+                </span>
+                <span class="report-stamp">
+                    <i class="fa-solid fa-cart-shopping"></i>
+                    {{ con_compras }} comprador{{ con_compras|pluralize }}
+                </span>
+                <span class="report-stamp">
+                    <i class="fa-solid fa-wallet"></i>
+                    {{ total_global|cop }} movidos
+                </span>
+            </div>
+        </div>
+
+        <div class="report-hero-actions">
+            <a href="{% url 'reporte_clientes_pdf' %}?{{ request.GET.urlencode }}"
+               class="btn btn-primary">
+                <i class="fa-solid fa-file-pdf"></i> Descargar PDF
+            </a>
+            <a href="{% querystring excel=1 %}" class="btn btn-secondary">
+                <i class="fa-solid fa-file-excel"></i> Excel
+            </a>
+            <a href="{% url 'clientes' %}" class="btn btn-secondary">
+                <i class="fa-solid fa-users"></i> Clientes
+            </a>
+        </div>
+    </div>
+</section>
+
+<div class="report-tabs">
+    <a href="{% url 'reportes' %}" class="report-tab">
+        <i class="fa-solid fa-chart-column"></i> Ventas
+    </a>
+    <a href="{% url 'reporte_inventario' %}" class="report-tab">
+        <i class="fa-solid fa-warehouse"></i> Inventario
+    </a>
+    <a href="{% url 'reporte_clientes' %}" class="report-tab is-active">
+        <i class="fa-solid fa-user-tie"></i> Clientes
+    </a>
+</div>
+
+<div class="kpi-row is-hero">
+    <article class="kpi-card">
+        <div class="kpi-head">
+            <span class="kpi-label">Clientes analizados</span>
+            <span class="kpi-icon"><i class="fa-solid fa-users"></i></span>
+        </div>
+        <strong class="kpi-value">{{ total_clientes }}</strong>
+        <div class="kpi-foot">
+            <i class="fa-solid fa-address-book"></i>
+            en el directorio
+        </div>
+    </article>
+
+    <article class="kpi-card is-success">
+        <div class="kpi-head">
+            <span class="kpi-label">Compradores</span>
+            <span class="kpi-icon"><i class="fa-solid fa-user-check"></i></span>
+        </div>
+        <strong class="kpi-value">{{ con_compras }}</strong>
+        <div class="kpi-foot">
+            <i class="fa-solid fa-cart-shopping"></i>
+            con al menos una venta
+        </div>
+    </article>
+
+    <article class="kpi-card is-info">
+        <div class="kpi-head">
+            <span class="kpi-label">Monto total comprado</span>
+            <span class="kpi-icon"><i class="fa-solid fa-sack-dollar"></i></span>
+        </div>
+        <strong class="kpi-value">{{ total_global|cop }}</strong>
+        <div class="kpi-foot">
+            <i class="fa-solid fa-layer-group"></i>
+            suma de todos los clientes
+        </div>
+    </article>
+
+    <article class="kpi-card is-warning">
+        <div class="kpi-head">
+            <span class="kpi-label">Compra promedio</span>
+            <span class="kpi-icon"><i class="fa-solid fa-receipt"></i></span>
+        </div>
+        <strong class="kpi-value">{{ ticket_promedio|cop }}</strong>
+        <div class="kpi-foot">
+            <i class="fa-solid fa-divide"></i>
+            por cliente que compra
+        </div>
+    </article>
+</div>
+
+<section class="card" style="margin-bottom:20px;">
+    <div class="card-header">
+        <h2><i class="fa-solid fa-crown"></i> Los 5 clientes que más compraron</h2>
+        <a href="{% url 'clientes' %}" class="btn btn-secondary btn-sm">
+            Ver directorio
+        </a>
+    </div>
+    <div class="card-body">
+        {% if top %}
+        <div class="rank-list">
+            {% for fila in top %}
+            <div class="rank-item">
+                <div class="rank-head">
+                    <strong>{{ fila.cliente.nombre }}</strong>
+                    <span>{{ fila.total|cop }}</span>
+                </div>
+                <div class="rank-track">
+                    <div class="rank-fill" style="width: {{ fila.pct }}%;"></div>
+                </div>
+                <div class="cell-muted">
+                    {{ fila.compras }} compra{{ fila.compras|pluralize }}
+                    {% if fila.ultima %} · última el {{ fila.ultima|date:"d/m/Y" }}{% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="muted-text">Todavía no hay clientes con compras registradas.</p>
+        {% endif %}
+    </div>
+</section>
+
+<form method="get" class="filter-bar">
+    <div class="filter-bar-head">
+        <h2><i class="fa-solid fa-magnifying-glass"></i> Búsqueda por nombre o correo</h2>
+        <span class="muted-text">Filtra la tabla detallada.</span>
+    </div>
+
+    <div class="filter-grid">
+        <div class="filter-field">
+            <label for="f-q">Texto libre</label>
+            <input type="search" id="f-q" name="q" value="{{ q }}"
+                   placeholder="Nombre o correo">
+        </div>
+
+        <div class="filter-actions">
+            <button type="submit" class="btn btn-primary">
+                <i class="fa-solid fa-magnifying-glass"></i> Buscar
+            </button>
+            <a href="{% url 'reporte_clientes' %}" class="btn btn-secondary">Limpiar</a>
+        </div>
+    </div>
+
+    <div class="filter-summary">
+        <i class="fa-solid fa-circle-info"></i>
+        <span><strong>{{ filas|length }}</strong> cliente{{ filas|length|pluralize }} en la tabla.</span>
+        {% if q %}
+        <span class="filter-chip">Texto: {{ q }}</span>
+        {% endif %}
+    </div>
+</form>
+
+<div class="table-container">
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Cliente</th>
+                    <th>Contacto</th>
+                    <th class="text-right">Compras</th>
+                    <th class="text-right">Total comprado</th>
+                    <th class="text-right">Compra promedio</th>
+                    <th>Última compra</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for fila in filas %}
+                <tr>
+                    <td><strong>{{ fila.cliente.nombre }}</strong></td>
+                    <td class="cell-muted">
+                        {{ fila.cliente.email }}
+                        {% if fila.cliente.telefono %}<br>{{ fila.cliente.telefono|telefono_co }}{% endif %}
+                    </td>
+                    <td class="text-right">
+                        {% if fila.compras %}
+                        <span class="badge badge-primary">{{ fila.compras }}</span>
+                        {% else %}
+                        <span class="badge badge-neutral">0</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-right cell-strong">{{ fila.total|cop }}</td>
+                    <td class="text-right cell-muted">
+                        {% if fila.compras %}{{ fila.ticket|cop }}{% else %}—{% endif %}
+                    </td>
+                    <td class="cell-muted">
+                        {% if fila.ultima %}{{ fila.ultima|date:"d/m/Y" }}{% else %}Sin compras{% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="empty">
+                        <i class="fa-solid fa-user-slash"></i>
+                        No se encontraron clientes con esos criterios.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

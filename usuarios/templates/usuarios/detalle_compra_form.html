@@ -1,0 +1,86 @@
+
+{% extends 'usuarios/base.html' %}
+
+{% block title %}{{ titulo }} | Homero Pet Shop{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <h1>{{ titulo }}</h1>
+        <p class="subtitle">
+            Compra #{{ compra.id }} - Agrega productos al inventario.
+        </p>
+    </div>
+</div>
+
+<div class="form-container">
+    <form method="POST" id="compra-form">
+        {% csrf_token %}
+
+        <div class="form-group">
+            <label for="{{ form.categoria.id_for_label }}">Categoría</label>
+            {{ form.categoria }}
+            {% for error in form.categoria.errors %}
+                <small class="form-error">{{ error }}</small>
+            {% endfor %}
+        </div>
+
+
+        <div class="form-group">
+            <label for="{{ form.producto.id_for_label }}">Producto</label>
+            {{ form.producto }}
+            {% for error in form.producto.errors %}
+                <small class="form-error">{{ error }}</small>
+            {% endfor %}
+        </div>
+
+        <a
+            href="{% url 'producto_crear_desde_compra' compra.id %}{% if form.categoria.value %}?categoria={{ form.categoria.value }}{% endif %}"
+            class="btn btn-secondary"
+        >
+            <i class="fa-solid fa-plus"></i> Crear producto nuevo
+        </a>
+
+        <div class="form-group">
+            <label for="{{ form.cantidad.id_for_label }}">Cantidad</label>
+            {{ form.cantidad }}
+            {% for error in form.cantidad.errors %}
+                <small class="form-error">{{ error }}</small>
+            {% endfor %}
+        </div>
+
+        <div class="form-group">
+            <label for="{{ form.precio_compra.id_for_label }}">Precio de compra por unidad</label>
+            {{ form.precio_compra }}
+            {% for error in form.precio_compra.errors %}
+                <small class="form-error">{{ error }}</small>
+            {% endfor %}
+        </div>
+
+        <button type="submit" class="btn">
+            Guardar producto
+        </button>
+
+        <a href="{% url 'compra_detalles' compra.id %}" class="btn btn-secondary">
+            Cancelar
+        </a>
+    </form>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const categoria = document.getElementById('id_categoria');
+
+    categoria.addEventListener('change', function () {
+        const categoriaId = this.value;
+
+        if (categoriaId) {
+            window.location.href =
+                window.location.pathname + '?categoria=' + categoriaId;
+        }
+    });
+});
+</script>
+
+{% endblock %}

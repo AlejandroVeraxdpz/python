@@ -1,0 +1,103 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#1A1D29">
+    <title>Iniciar sesión | Homero Pet Shop</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'usuarios/css/app.css' %}?v=6">
+</head>
+<body>
+
+<section class="auth-section">
+
+    <div class="auth-visual">
+        <div class="auth-logo">
+            <span class="brand-mark" aria-hidden="true">
+                <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12.2 17.6c2.5 0 4-2 4-4.6 0-2.4-1.7-4.6-4.1-4.6-2.5 0-4.1 2.2-4.1 4.6 0 2.6 1.6 4.6 4.2 4.6Z" fill="currentColor"/>
+                    <path d="M27.8 17.6c2.6 0 4.2-2 4.2-4.6 0-2.4-1.6-4.6-4.1-4.6-2.4 0-4.1 2.2-4.1 4.6 0 2.6 1.5 4.6 4 4.6Z" fill="currentColor"/>
+                    <path d="M17.3 12.7c1.5 0 2.5-1.3 2.5-3 0-1.6-1.1-2.9-2.6-2.9-1.5 0-2.6 1.3-2.6 2.9 0 1.7 1.1 3 2.7 3Z" fill="currentColor" opacity=".72"/>
+                    <path d="M22.7 12.7c1.6 0 2.7-1.3 2.7-3 0-1.6-1.1-2.9-2.6-2.9-1.5 0-2.6 1.3-2.6 2.9 0 1.7 1 3 2.5 3Z" fill="currentColor" opacity=".72"/>
+                    <path d="M20 18.4c-2.7 0-5.1 2.1-6.4 4.6-.7 1.3-.1 2.8 1.3 3.2 2.3.6 4-1.3 5.1-1.3s2.8 1.9 5.1 1.3c1.4-.4 2-1.9 1.3-3.2-1.3-2.5-3.7-4.6-6.4-4.6Z" fill="currentColor"/>
+                </svg>
+            </span>
+            <span>
+                <strong>HOMERO</strong>
+                <small>PET SHOP · OS</small>
+            </span>
+        </div>
+
+        <div class="auth-pitch">
+            <h2>Tu tienda, bajo control. Tu IA, en casa.</h2>
+            <p>Inventario, ventas, compras y clientes en un solo lugar, con un asistente inteligente que corre localmente y no depende de internet.</p>
+
+            <ul class="auth-features">
+                <li><i class="fa-solid fa-chart-pie"></i> Panel de gestión en tiempo real</li>
+                <li><i class="fa-solid fa-wand-magic-sparkles"></i> Homero IA para consultar y ejecutar acciones</li>
+                <li><i class="fa-solid fa-shield-halved"></i> Datos privados dentro de tu sistema</li>
+            </ul>
+        </div>
+
+        <div class="auth-visual-foot">SISTEMA DE GESTIÓN · VERSIÓN LOCAL</div>
+    </div>
+
+    <div class="auth-form-side">
+        <div class="auth-card">
+
+            <div class="hero-icon">
+                <i class="fa-solid fa-paw"></i>
+            </div>
+
+            <h1 class="auth-title">Bienvenido de nuevo</h1>
+            <p class="auth-subtitle">Ingresa a tu cuenta para continuar</p>
+
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-error" role="alert">
+                        <span class="alert-icon"><i class="fa-solid fa-circle-exclamation"></i></span>
+                        <span>{{ message }}</span>
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            <form method="POST">
+                {% csrf_token %}
+                {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+
+                <div class="form-group">
+                    <label class="form-label" for="email">Correo electrónico</label>
+                    <input class="form-input" type="email" id="email" name="email"
+                           placeholder="tu.correo@gmail.com" autocomplete="username"
+                           required autofocus>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="password">Contraseña</label>
+                    <input class="form-input" type="password" id="password" name="password"
+                           placeholder="Ingresa tu contraseña" autocomplete="current-password"
+                           required>
+                </div>
+
+                <button type="submit" class="btn btn-primary">
+                    <i class="fa-solid fa-arrow-right-to-bracket"></i>
+                    Iniciar sesión
+                </button>
+            </form>
+
+            <div class="auth-footer">
+                Sistema de gestión para tu tienda de mascotas.
+            </div>
+
+        </div>
+    </div>
+
+</section>
+
+</body>
+</html>

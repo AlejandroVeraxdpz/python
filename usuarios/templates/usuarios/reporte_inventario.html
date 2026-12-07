@@ -1,0 +1,228 @@
+
+{% extends 'usuarios/base.html' %}
+
+{% load formato %}
+
+{% block title %}Reporte de inventario | Homero Pet Shop{% endblock %}
+
+{% block content %}
+
+<section class="report-hero">
+    <div class="report-hero-top">
+        <div>
+            <span class="report-eyebrow">
+                <i class="fa-solid fa-warehouse"></i> Reporte ejecutivo
+            </span>
+            <h1>Reporte de inventario</h1>
+            <p class="subtitle">
+                Valorización, niveles de stock y alertas de reposición.
+            </p>
+
+            <div class="report-hero-meta">
+                <span class="report-stamp">
+                    <i class="fa-solid fa-boxes-stacked"></i>
+                    {{ filas|length }} producto{{ filas|length|pluralize }}
+                </span>
+                <span class="report-stamp">
+                    <i class="fa-solid fa-circle-exclamation"></i>
+                    {{ agotados }} agotado{{ agotados|pluralize }}
+                </span>
+                <span class="report-stamp">
+                    <i class="fa-solid fa-arrow-trend-down"></i>
+                    {{ bajos }} con stock bajo
+                </span>
+            </div>
+        </div>
+
+        <div class="report-hero-actions">
+            <a href="{% url 'reporte_inventario_pdf' %}?{{ request.GET.urlencode }}"
+               class="btn btn-primary">
+                <i class="fa-solid fa-file-pdf"></i> Descargar PDF
+            </a>
+            <a href="{% querystring excel=1 %}" class="btn btn-secondary">
+                <i class="fa-solid fa-file-excel"></i> Excel
+            </a>
+            <a href="{% url 'productos' %}" class="btn btn-secondary">
+                <i class="fa-solid fa-boxes-stacked"></i> Productos
+            </a>
+        </div>
+    </div>
+</section>
+
+<div class="report-tabs">
+    <a href="{% url 'reportes' %}" class="report-tab">
+        <i class="fa-solid fa-chart-column"></i> Ventas
+    </a>
+    <a href="{% url 'reporte_inventario' %}" class="report-tab is-active">
+        <i class="fa-solid fa-warehouse"></i> Inventario
+    </a>
+    <a href="{% url 'reporte_clientes' %}" class="report-tab">
+        <i class="fa-solid fa-user-tie"></i> Clientes
+    </a>
+</div>
+
+<div class="kpi-row is-hero">
+    <article class="kpi-card">
+        <div class="kpi-head">
+            <span class="kpi-label">Valor a precio de venta</span>
+            <span class="kpi-icon"><i class="fa-solid fa-sack-dollar"></i></span>
+        </div>
+        <strong class="kpi-value">{{ valor_total|cop }}</strong>
+        <div class="kpi-foot">
+            <i class="fa-solid fa-tag"></i>
+            {{ filas|length }} producto{{ filas|length|pluralize }} en la selección
+        </div>
+    </article>
+
+    <article class="kpi-card is-info">
+        <div class="kpi-head">
+            <span class="kpi-label">Costo de reposición</span>
+            <span class="kpi-icon"><i class="fa-solid fa-truck"></i></span>
+        </div>
+        <strong class="kpi-value">{{ costo_total|cop }}</strong>
+        <div class="kpi-foot">
+            <i class="fa-solid fa-calculator"></i>
+            según costo de compra
+        </div>
+    </article>
+
+    <article class="kpi-card is-success">
+        <div class="kpi-head">
+            <span class="kpi-label">Margen potencial</span>
+            <span class="kpi-icon"><i class="fa-solid fa-chart-line"></i></span>
+        </div>
+        <strong class="kpi-value">{{ margen_total|cop }}</strong>
+        <div class="kpi-foot">
+            <i class="fa-solid fa-percent"></i>
+            valor menos costo
+        </div>
+    </article>
+
+    <article class="kpi-card {% if agotados %}is-danger{% elif bajos %}is-warning{% endif %}">
+        <div class="kpi-head">
+            <span class="kpi-label">Requieren atención</span>
+            <span class="kpi-icon"><i class="fa-solid fa-triangle-exclamation"></i></span>
+        </div>
+        <strong class="kpi-value">{{ agotados|add:bajos }}</strong>
+        <div class="kpi-foot">
+            {{ agotados }} agotados · {{ bajos }} por reponer
+        </div>
+    </article>
+</div>
+
+<div class="module-stats" style="margin-bottom:18px;">
+    <div class="module-stat is-success">
+        <span><i class="fa-solid fa-circle-check"></i> Disponibles</span>
+        <strong>{{ disponibles }}</strong>
+        <small>por encima del mínimo</small>
+    </div>
+
+    <div class="module-stat {% if bajos %}is-warning{% endif %}">
+        <span><i class="fa-solid fa-triangle-exclamation"></i> Existencias bajas</span>
+        <strong>{{ bajos }}</strong>
+        <small>requieren reposición</small>
+    </div>
+
+    <div class="module-stat {% if agotados %}is-danger{% endif %}">
+        <span><i class="fa-solid fa-ban"></i> Agotados</span>
+        <strong>{{ agotados }}</strong>
+        <small>sin unidades</small>
+    </div>
+</div>
+
+<form method="get" class="filter-bar">
+    <div class="filter-bar-head">
+        <h2><i class="fa-solid fa-sliders"></i> Búsqueda multicriterio</h2>
+        <span class="muted-text">Filtra por texto, categoría y nivel de existencias.</span>
+    </div>
+
+    <div class="filter-grid">
+        <div class="filter-field">
+            <label for="f-q">Producto o categoría</label>
+            <input type="search" id="f-q" name="q" value="{{ filtros.q }}"
+                   placeholder="Nombre del producto">
+        </div>
+
+        <div class="filter-field">
+            <label for="f-cat">Categoría</label>
+            <select id="f-cat" name="categoria">
+                <option value="">Todas</option>
+                {% for categoria in categorias %}
+                <option value="{{ categoria.id }}"
+                        {% if filtros.categoria == categoria.id|stringformat:'s' %}selected{% endif %}>
+                    {{ categoria.nombre }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="filter-field">
+            <label for="f-stock">Nivel de existencias</label>
+            <select id="f-stock" name="stock">
+                <option value="">Todos</option>
+                <option value="disponible" {% if filtros.stock == 'disponible' %}selected{% endif %}>Disponible</option>
+                <option value="bajo" {% if filtros.stock == 'bajo' %}selected{% endif %}>Existencias bajas</option>
+                <option value="agotado" {% if filtros.stock == 'agotado' %}selected{% endif %}>Agotado</option>
+            </select>
+        </div>
+
+        <div class="filter-actions">
+            <button type="submit" class="btn btn-primary">
+                <i class="fa-solid fa-magnifying-glass"></i> Buscar
+            </button>
+            <a href="{% url 'reporte_inventario' %}" class="btn btn-secondary">Limpiar</a>
+        </div>
+    </div>
+</form>
+
+<div class="table-container">
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Producto</th>
+                    <th>Categoría</th>
+                    <th class="text-right">Existencias</th>
+                    <th class="text-right">Mínimo</th>
+                    <th class="text-right">Precio</th>
+                    <th class="text-right">Costo</th>
+                    <th class="text-right">Valor en inventario</th>
+                    <th>Nivel</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for fila in filas %}
+                <tr>
+                    <td><strong>{{ fila.producto.nombre }}</strong></td>
+                    <td class="cell-muted">{{ fila.producto.categoria.nombre|default:"—" }}</td>
+                    <td class="text-right cell-strong">{{ fila.producto.stock }}</td>
+                    <td class="text-right cell-muted">{{ fila.producto.stock_minimo }}</td>
+                    <td class="text-right">{{ fila.producto.precio|cop }}</td>
+                    <td class="text-right cell-muted">
+                        {% if fila.producto.costo %}{{ fila.producto.costo|cop }}{% else %}—{% endif %}
+                    </td>
+                    <td class="text-right cell-strong">{{ fila.valor|cop }}</td>
+                    <td>
+                        {% if fila.nivel == 'Agotado' %}
+                            <span class="badge badge-danger">Agotado</span>
+                        {% elif fila.nivel == 'Bajo' %}
+                            <span class="badge badge-warning">Reponer</span>
+                        {% else %}
+                            <span class="badge badge-success">Disponible</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="8" class="empty">
+                        <i class="fa-solid fa-warehouse"></i>
+                        No hay productos que coincidan con los criterios.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}
